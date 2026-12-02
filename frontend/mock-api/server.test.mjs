@@ -7,7 +7,7 @@ import { LANGUAGES as DOMAIN_LANGUAGES } from "../src/lib/domain/languages";
 
 // Operations in the contract that the mock does not build yet. Adding an operation to the contract without
 // listing it here (or implementing it) fails the coverage test below, so the mock cannot silently drift.
-const NOT_YET = ["previewLine", "translate", "uploadVoiceReference", "clearVoiceReference"];
+const NOT_YET = ["previewLine", "translate"];
 
 let mock;
 let base;
@@ -202,6 +202,9 @@ describe("versions and jobs", () => {
 
   it("runs one model job at a time and reports stages as a job progresses", async () => {
     const intro = await byName("Self intro, English");
+    for (const name of ["Self intro, English", "Podcast clip 14"]) {
+      await call("PATCH", `/api/projects/${(await byName(name)).id}`, { json: { consent: true } });
+    }
     const a = (await call("POST", `/api/projects/${intro.id}/transcribe`, { json: { translate: true } }))
       .body;
     const podcast = await byName("Podcast clip 14");
@@ -325,5 +328,63 @@ describe("catalog, media and browser access", () => {
     expect(pre.status).toBe(204);
     expect(pre.headers.get("access-control-allow-origin")).toBe("http://localhost:3000");
     expect(pre.headers.get("access-control-allow-methods")).toContain("PATCH");
+  });
+});
+
+describe("setup rules (mock of contract behaviour the backend must implement)", () => {
+  const sample = () => {
+    const form = new FormData();
+    form.set("file", new Blob(["fake audio"]), "me.wav");
+    return form;
+  };
+
+  it("rejects a target language the chosen voice model cannot speak, and an unknown timing mode", async () => {
+    const intro = await byName("Self intro, English");
+    const bad = await call("PATCH", `/api/projects/${intro.id}`, { json: { target_langs: ["ja"] } });
+    expect(bad.status).toBe(422);
+    expect(bad.body.detail).toMatch(/cannot speak Japanese/);
+    expect(
+      (await call("PATCH", `/api/projects/${intro.id}`, { json: { options: { timing_mode: "warp" } } }))
+        .status,
+    ).toBe(422);
+    const ok = await call("PATCH", `/api/projects/${intro.id}`, {
+      json: { options: { timing_mode: "fit_original_duration" } },
+    });
+    expect(ok.body.options.timing_mode).toBe("fit_original_duration");
+  });
+
+  it("only starts the script job with a target language and, when cloning, voice consent", async () => {
+    const podcast = await byName("Podcast clip 14");
+    await call("PATCH", `/api/projects/${podcast.id}`, { json: { target_langs: [] } });
+    expect((await call("POST", `/api/projects/${podcast.id}/transcribe`, { json: {} })).status).toBe(422);
+    await call("PATCH", `/api/projects/${podcast.id}`, { json: { target_langs: ["hi"] } });
+    const noConsent = await call("POST", `/api/projects/${podcast.id}/transcribe`, { json: {} });
+    expect(noConsent.status).toBe(422);
+    expect(noConsent.body.detail).toMatch(/permission/);
+    await call("PATCH", `/api/projects/${podcast.id}`, { json: { consent: true } });
+    expect((await call("POST", `/api/projects/${podcast.id}/transcribe`, { json: {} })).status).toBe(200);
+  });
+
+  it("creates a speaker when a voice sample is uploaded, clears it, and refuses non-audio", async () => {
+    const podcast = await byName("Podcast clip 14");
+    const up = await call("POST", `/api/projects/${podcast.id}/speakers/S3/reference`, { form: sample() });
+    expect(up.status).toBe(200);
+    expect(up.body.speakers.S3.ref).toBeTruthy();
+    const bad = new FormData();
+    bad.set("file", new Blob(["x"]), "notes.txt");
+    expect(
+      (await call("POST", `/api/projects/${podcast.id}/speakers/S3/reference`, { form: bad })).status,
+    ).toBe(415);
+    const cleared = await call("DELETE", `/api/projects/${podcast.id}/speakers/S3/reference`);
+    expect(cleared.body.speakers.S3.ref).toBeUndefined();
+  });
+
+  it("starts the script again: lines are removed, versions are kept, and it waits for running jobs", async () => {
+    const launch = await byName("Launch announcement");
+    const reset = await call("POST", `/api/projects/${launch.id}/reset-script`);
+    expect(reset.body.segments).toEqual([]);
+    expect(reset.body.renders.length).toBe(3);
+    const demo = await byName("Product demo"); // has a seeded running job
+    expect((await call("POST", `/api/projects/${demo.id}/reset-script`)).status).toBe(409);
   });
 });

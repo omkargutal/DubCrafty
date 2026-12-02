@@ -1,10 +1,10 @@
 import { Suspense } from "react";
-import { StepPlaceholder } from "@/features/projects/StepPlaceholder";
+import { StepRoute } from "@/features/projects/StepRoute";
 
 export default function StepPage() {
   return (
     <Suspense>
-      <StepPlaceholder />
+      <StepRoute />
     </Suspense>
   );
 }

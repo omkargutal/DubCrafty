@@ -52,7 +52,9 @@ export interface paths {
          * Change project settings (only the fields sent change)
          * @description Languages, model per stage, options (including the timing mode) and voice-cloning consent.
          *     Lip sync is switched off by choosing the model `none` for the `lipsync` stage; the job stages then omit it.
-         *     Fails with 409 while a job runs for this project.
+         *     Fails with 409 while a job runs for this project. 422 for an unknown language, an unknown model for its stage,
+         *     an unknown timing mode, or (x-new) a target language the chosen voice model cannot speak (its `languages`
+         *     list in the catalog excludes it).
          */
         patch: operations["updateProject"];
         trace?: never;
@@ -192,8 +194,36 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Transcribe the original speech, and optionally translate into every target language */
+        /**
+         * Transcribe the original speech, and optionally translate into every target language
+         * @description x-new: 422 when the project has no target language, or when voice cloning is on (`options.clone`) and
+         *     `consent` is false. 409 while another job runs or the video is still being prepared.
+         */
         post: operations["transcribe"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{pid}/reset-script": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pid: components["parameters"]["ProjectId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start the script again
+         * @description Removes the script (every line, in every language) and the stretches of unscripted speech. Versions that were
+         *     already dubbed, the video, the languages, the models and the speakers' voice samples are kept. 409 while a job
+         *     runs for this project.
+         */
+        post: operations["resetScript"];
         delete?: never;
         options?: never;
         head?: never;
@@ -270,7 +300,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Upload a voice sample for a speaker (first 15 seconds are used) */
+        /**
+         * Upload a voice sample for a speaker (first 15 seconds are used)
+         * @description x-new: the speaker is created if it does not exist yet, so a reference can be set in Setup before any script
+         *     exists (a script later reuses that speaker id). 409 while a job runs for the project.
+         */
         post: operations["uploadVoiceReference"];
         /** Remove a speaker's voice sample */
         delete: operations["clearVoiceReference"];
@@ -992,6 +1026,31 @@ export interface operations {
             };
             404: components["responses"]["Error"];
             409: components["responses"]["Error"];
+            422: components["responses"]["Error"];
+        };
+    };
+    resetScript: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pid: components["parameters"]["ProjectId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The project, now without a script */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Project"];
+                };
+            };
+            404: components["responses"]["Error"];
+            409: components["responses"]["Error"];
         };
     };
     translate: {
@@ -1125,6 +1184,7 @@ export interface operations {
                 };
             };
             404: components["responses"]["Error"];
+            409: components["responses"]["Error"];
             415: components["responses"]["Error"];
         };
     };

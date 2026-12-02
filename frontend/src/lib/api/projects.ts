@@ -1,7 +1,7 @@
 import { apiFetch } from "./client";
 import { ApiError, MESSAGES } from "./errors";
 import { getApiBaseUrl } from "./config";
-import type { Job, Project, ProjectSummary } from "./types";
+import type { Catalog, Job, Project, ProjectPatch, ProjectSummary } from "./types";
 
 export const projectKeys = {
   all: ["projects"] as const,
@@ -17,6 +17,29 @@ export const deleteProject = (id: string) =>
   apiFetch<{ ok: boolean }>(`/api/projects/${id}`, { method: "DELETE" });
 export const retryImport = (id: string) =>
   apiFetch<Job>(`/api/projects/${id}/retry-import`, { method: "POST" });
+
+export const catalogKeys = { all: ["catalog"] as const };
+
+export const getCatalog = () => apiFetch<Catalog>("/api/catalog");
+/** Changes only the fields sent (Setup autosaves each choice). */
+export const updateProject = (id: string, patch: ProjectPatch) =>
+  apiFetch<Project>(`/api/projects/${id}`, { method: "PATCH", body: patch });
+/** Starts the script job: transcription, then translation into every target language. */
+export const startScript = (id: string) =>
+  apiFetch<Job>(`/api/projects/${id}/transcribe`, { method: "POST", body: { translate: true } });
+export const resetScript = (id: string) =>
+  apiFetch<Project>(`/api/projects/${id}/reset-script`, { method: "POST" });
+
+export function uploadVoiceReference(id: string, speaker: string, file: File): Promise<Project> {
+  const form = new FormData();
+  form.set("file", file, file.name);
+  return apiFetch<Project>(`/api/projects/${id}/speakers/${speaker}/reference`, {
+    method: "POST",
+    body: form,
+  });
+}
+export const clearVoiceReference = (id: string, speaker: string) =>
+  apiFetch<Project>(`/api/projects/${id}/speakers/${speaker}/reference`, { method: "DELETE" });
 
 export type UploadResult = { project: Project; job: Job };
 
