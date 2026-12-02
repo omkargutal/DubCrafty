@@ -3,7 +3,7 @@
 Living document. **Updated at the end of every stage**. For the stage-by-stage design work see
 [00-roadmap.md](00-roadmap.md); this page is the single place to understand the project as it stands now.
 
-_Last updated: 2 Dec 2026, after Stage 10 delivery._
+_Last updated: 2 Dec 2026, after Stage 11 wireframes._
 
 ## 1. What DubCrafty is
 Video dubbing with lip sync, built on open-source models. A video is transcribed, translated, voiced (optionally cloning the speaker's voice)
@@ -30,7 +30,8 @@ honest per-line sync report, clear data handling. ("Fully local/private" no long
 | 07 | Video Dubbing Studio Design | Approved |
 | 08 | Admin & Model Management Design | Approved |
 | 09 | Responsive & Interaction Design | Approved |
-| 10 | Design Validation & Development Handoff | Delivered, awaiting approval. Implementation starts only after approval |
+| 10 | Design Validation & Development Handoff | Approved (to be updated after Stage 11) |
+| 11 | Dashboard, My Projects, Documentation & Configuration | In progress: wireframes delivered, awaiting layout review |
 
 ## 3. Repository layout
 ```
@@ -58,6 +59,10 @@ Rule: the only contract between frontend and backend is the HTTP API. No UI in b
 | Studio | Stepper shell; Setup = Languages, Voice, recipe, Advanced timing; Script = toolbar + sticky video/line tools + line cards + docked timeline; Result = player with Original/Dubbed toggle, downloads, versions, flagged lines, sync report. Nothing removed from existing functionality | Stage 07 |
 | Admin | `/admin/*`: monitoring, model registry (shared with the user Models page in viewer mode), per-model configuration and licence tabs, licences overview, jobs, users (phase 2). Non-commercial models disabled by default in hosted mode until a licence decision is recorded. Admins see account metadata only | Stage 08 |
 | Responsive | Phone <640 (bottom tab bar for steps, action bar above it, bottom sheets, tables to cards, timeline as a separate view), tablet 640-1023 (timeline toggle), desktop >=1024 (docked timeline). Skeleton loading, illustration-free empty states, errors that say what happened/what is safe/what next, toasts for finished background work | Stage 09 |
+| Process | Per design stage: requirements, references, wireframes, layout review, hi-fi, interactions, responsive, approval. Build one milestone at a time, approval after each; finish remaining designs before M1 | 2 Dec 2026 decision |
+| Priority | Design system, Studio (highest), dashboard, landing, admin, validation; build follows the same order | 2 Dec 2026 decision |
+| Dashboard / Projects | `/` Dashboard (stats, activity, quick actions); `/projects` My Projects (library + bulk management). Docs on the public website at `/docs`. System configuration at `/admin/configuration`; user processing defaults under `/account` | Stage 11 (wireframes, pending approval) |
+| Phase 2 only | Usage page, Login/Register | 2 Dec 2026 decision |
 | Tokens | Two layers (primitive, semantic), light + dark in `tokens.css`; dark default; 4 px spacing grid; radii 6/10/14/20 | Stage 04 |
 | Speakers | 6 validated colours + number badges | Stage 04 |
 | Status | Colour + shape icon + word, always; fit statuses mapped to chips | Stage 04 |
@@ -134,6 +139,7 @@ Mark and colours are in [stage-02-brand/](stage-02-brand/README.md); open [brand
 | [stage-03-information-architecture/](stage-03-information-architecture/README.md) | Sitemap, navigation, page hierarchy, journeys, workflow |
 | [stage-04-design-system/](stage-04-design-system/README.md) | Tokens, type, spacing, buttons, inputs, dropdowns, modals, tables, cards, status, live component page |
 | [stage-05-landing-page/](stage-05-landing-page/README.md) | Landing page sections, claims policy, hosted implications, landing.html preview |
+| [stage-11-dashboard-docs-config/](stage-11-dashboard-docs-config/README.md) | Requirements, references, wireframes and layout review for Dashboard, My Projects, Documentation, Configuration |
 | [stage-10-handoff/](stage-10-handoff/README.md) | Final review, audits, component specs, implementation checklist |
 | [stage-09-responsive/](stage-09-responsive/README.md) | Breakpoints, per-screen layouts, loading/empty/error/success states, interaction rules, interactive prototype |
 | [stage-08-admin/](stage-08-admin/README.md) | User management, model registry, configuration, licensing, jobs, system monitoring, admin.html mock |

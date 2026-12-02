@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DubCrafty wireframes: Dashboard, My Projects, Documentation, Configuration</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ececec;color:#222;font:14px/20px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.page{max-width:1500px;margin:0 auto;padding:0 20px 80px}
+header.pg{padding:24px 0 8px}h1{font-size:24px;margin:0 0 4px}
+.sub{color:#555;max-width:90ch;margin:0}
+nav.idx{position:sticky;top:0;background:#ececec;padding:10px 0;display:flex;gap:8px;flex-wrap:wrap;z-index:9;border-bottom:1px solid #ccc}
+nav.idx a{padding:6px 12px;border:1px solid #888;border-radius:999px;color:#222;text-decoration:none;font-size:13px;background:#fff}
+nav.idx a:focus-visible,nav.idx a:hover{background:#222;color:#fff}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin:12px 0;font-size:12px;color:#444}
+section.scr{margin-top:40px}
+section.scr>h2{font-size:20px;margin:0 0 2px}
+.meta{color:#555;font-size:13px;margin:0 0 12px}
+.pair{display:grid;gap:20px;align-items:start}
+@media(min-width:1200px){.pair{grid-template-columns:minmax(0,1fr) 340px}}
+.cap{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#555;margin:0 0 6px}
+/* frames */
+.wf{background:#fff;border:2px solid #333;border-radius:8px;overflow:hidden;font-size:12px;line-height:16px;position:relative}
+.m{max-width:340px}
+.tb{display:flex;align-items:center;gap:14px;padding:10px 14px;border-bottom:1.5px solid #333;background:#f6f6f6}
+.logo{width:92px;height:20px;border:1.5px solid #333;display:grid;place-items:center;font-weight:700;font-size:11px}
+.tb .navi{display:flex;gap:12px;color:#333}.tb .navi b{border-bottom:2px solid #333}
+.av{width:24px;height:24px;border-radius:50%;border:1.5px solid #333;margin-left:auto;display:grid;place-items:center;font-size:10px}
+.body{padding:14px}
+.row{display:flex;gap:10px;align-items:center}.row.w{flex-wrap:wrap}.sp{justify-content:space-between}
+.col{display:flex;flex-direction:column;gap:10px}
+.g2{display:grid;gap:12px;grid-template-columns:7fr 5fr}.g3{display:grid;gap:12px;grid-template-columns:repeat(3,1fr)}.g4{display:grid;gap:12px;grid-template-columns:repeat(4,1fr)}
+.g2e{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+.b{border:1.5px solid #333;border-radius:6px;padding:10px;background:#fff;position:relative}
+.dash{border-style:dashed}
+.h{font-weight:700;font-size:15px;line-height:20px}.h1{font-weight:700;font-size:20px;line-height:26px}
+.mu{color:#666}
+.line{height:7px;background:#cfcfcf;border-radius:3px;margin:4px 0}.line.s{width:60%}.line.m2{width:80%}.line.x{width:35%}
+.ph{background:repeating-linear-gradient(45deg,#e4e4e4 0 6px,#f2f2f2 6px 12px);border:1.5px solid #999;border-radius:4px;display:grid;place-items:center;color:#777;font-size:11px}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:1.5px solid #333;border-radius:6px;padding:4px 10px;min-height:26px;background:#fff;white-space:nowrap}
+.btn.p{background:#222;color:#fff}.btn.sm{min-height:22px;padding:2px 8px;font-size:11px}.btn.full{width:100%}
+.chip{display:inline-block;border:1.5px solid #666;border-radius:999px;padding:0 8px;font-size:11px;line-height:18px;white-space:nowrap}
+.chip.on{background:#222;color:#fff;border-color:#222}
+.in{border:1.5px solid #333;border-radius:6px;padding:4px 8px;min-height:26px;color:#777;background:#fff;display:flex;align-items:center;gap:6px}
+.bar{height:8px;border:1.5px solid #333;border-radius:4px;position:relative;overflow:hidden}.bar i{position:absolute;inset:0 38% 0 0;background:#777}
+.n{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#d6336c;color:#fff;font:700 10px/1 system-ui;font-style:normal;flex:none}
+.abs{position:absolute;top:-9px;left:-9px;z-index:2}
+.stat b{display:block;font-size:20px;line-height:26px}
+.ico{width:22px;height:22px;border:1.5px solid #333;border-radius:5px;flex:none}
+.li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid #ddd}.li:first-of-type{border:0}
+.tab{border-bottom:2px solid #333;font-weight:700}
+.tbl{width:100%;border-collapse:collapse}.tbl th,.tbl td{border-bottom:1px solid #ccc;padding:6px 8px;text-align:left;font-size:11px}.tbl th{background:#f0f0f0}
+.side{width:170px;flex:none;border-right:1.5px solid #333;padding:10px;background:#fafafa}
+.side div{padding:5px 8px;border-radius:5px}.side .cur{background:#222;color:#fff}
+.shell{display:flex;min-height:100%}
+.code{background:#333;color:#eee;border-radius:6px;padding:8px;font:11px/16px ui-monospace,Menlo,monospace}
+.callout{border-left:4px solid #333;background:#f1f1f1;padding:8px 10px;border-radius:0 6px 6px 0}
+.notes{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:13px;color:#333}
+.notes li{display:flex;gap:8px;align-items:flex-start}
+.tag{font-size:10px;border:1px dashed #666;border-radius:999px;padding:0 6px;color:#555;white-space:nowrap}
+.side .abs{left:3px;top:3px}
+.sticky{position:absolute;left:0;right:0;bottom:0;border-top:1.5px solid #333;background:#f6f6f6;padding:8px 14px;display:flex;justify-content:space-between;align-items:center}
+@media(max-width:700px){.g4{grid-template-columns:1fr 1fr}.g2,.g3{grid-template-columns:1fr}}
+.m .g4{grid-template-columns:1fr 1fr}.m .g2,.m .g3,.m .g2e{grid-template-columns:1fr}.m .side{display:none}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="pg"><h1>Wireframes: Dashboard, My Projects, Documentation, Configuration</h1>
+<p class="sub">Stage 11, step 3 of 8. Greyscale structure only: no brand colour, no final copy, no visual polish. Numbered markers <span class="n" style="vertical-align:-4px">1</span> match the notes under each wireframe. <b>Please review layout and hierarchy; nothing here is final until you approve.</b></p></header>
+<nav class="idx" aria-label="Wireframes"><a href="#dash">1 Dashboard</a><a href="#proj">2 My Projects</a><a href="#dhome">3 Docs home</a><a href="#dart">4 Docs article</a><a href="#cfg">5 System configuration</a><a href="#pref">6 Processing defaults</a></nav>
+<div class="legend"><span><span class="n">1</span> annotation</span><span><span class="ph" style="display:inline-grid;width:44px;height:16px"></span> image / video</span><span><span class="btn p sm">Primary</span> primary action</span><span><span class="tag">P2</span> phase 2 (deployment)</span><span><span class="chip">chip</span> label / status</span></div>
+
+<!-- 1 DASHBOARD -->
+<section class="scr" id="dash"><h2>1. Dashboard <span class="mu" style="font-weight:400">/</span></h2>
+<p class="meta">Job: orient the user and get them to the next action in one glance. Different from My Projects, which is the full library.</p>
+<div class="pair"><div><p class="cap">Desktop</p>
+<div class="wf"><div class="tb"><div class="logo">LOGO</div><div class="navi"><b>Dashboard</b><span>My Projects</span><span>Models</span><span>Docs ↗</span></div><div class="av">A</div></div>
+<div class="body col">
+ <div class="row sp"><div class="b dash" style="flex:1"><i class="n abs">1</i><div class="h1">Welcome back</div><div class="mu">One line: what is happening with your dubs</div></div><div style="position:relative"><i class="n abs">2</i><span class="btn p">+ New project</span></div></div>
+ <div class="g4" style="position:relative"><i class="n abs">3</i><div class="b stat"><b>8</b>Projects</div><div class="b stat"><b>5</b>Dubbed</div><div class="b stat"><b>12</b>Versions</div><div class="b stat"><b>3</b>Lines to check</div></div>
+ <div class="g2">
+  <div class="col">
+   <div class="b"><i class="n abs">4</i><div class="mu" style="font-size:10px;letter-spacing:.06em">CONTINUE</div><div class="row"><div class="ph" style="width:110px;height:62px">thumb</div><div style="flex:1"><div class="h">Project name</div><span class="chip">Script ready</span> <span class="chip">Hindi</span><div class="line s"></div></div><span class="btn">Review script →</span></div></div>
+   <div class="b"><i class="n abs">5</i><div class="row sp"><div class="h">Processing jobs</div><span class="mu">View all</span></div>
+     <div class="row" style="margin-top:6px"><div class="ico"></div><div style="flex:1">Dubbing · Product demo<div class="bar" style="margin-top:4px"><i></i></div></div><span class="btn sm">Cancel</span></div>
+     <div class="row" style="margin-top:8px"><div class="ico"></div><div style="flex:1">Import failed · Cooking tutorial</div><span class="btn sm">Retry</span></div></div>
+  </div>
+  <div class="b"><i class="n abs">6</i><div class="row sp"><div class="h">Recent activity</div><span class="mu">View all</span></div>
+   <div id="act"></div></div>
+ </div>
+ <div class="col" style="position:relative"><i class="n abs">7</i><div class="h">Quick actions</div><div class="g4" id="qa"></div></div>
+ <div class="col" style="position:relative"><i class="n abs">8</i><div class="row sp"><div class="h">Recent projects</div><span class="mu">View all projects →</span></div><div class="g4" id="rp"></div></div>
+</div></div>
+<ul class="notes"><li><i class="n">1</i><span>Welcome: short and useful. Phase 1: "Welcome back"; phase 2 adds the user's name.</span></li><li><i class="n">2</i><span>One primary action on the page: New project.</span></li><li><i class="n">3</i><span>Statistics: only what the data supports today (projects, dubbed, versions, lines to check). Each card is a link to My Projects with that filter. No "minutes dubbed" or usage numbers (Usage is phase 2).</span></li><li><i class="n">4</i><span>Continue: the most recently edited project with its next step.</span></li><li><i class="n">5</i><span>Processing jobs: running or failed jobs only; hidden when idle.</span></li><li><i class="n">6</i><span>Recent activity: last ~6 events (dub finished, import failed, script created, model downloaded). Needs job history from the backend.</span></li><li><i class="n">7</i><span>Quick actions: New project, Review lines to check (count), Browse models, Read the docs.</span></li><li><i class="n">8</i><span>Recent projects: four cards and a link to the full library.</span></li></ul></div>
+<div><p class="cap">Mobile</p><div class="wf m"><div class="tb"><div class="logo">LOGO</div><div class="av">A</div></div><div class="body col" id="dm"></div></div>
+<p class="cap" style="margin-top:18px">Desktop, first visit (no projects)</p><div class="wf m" style="max-width:none"><div class="tb"><div class="logo">LOGO</div><div class="navi"><b>Dashboard</b><span>My Projects</span><span>Models</span><span>Docs ↗</span></div><div class="av">A</div></div><div class="body col"><div class="h1">Welcome to DubCrafty</div><div class="b dash" style="text-align:center;padding:22px"><div class="ico" style="margin:0 auto 8px"></div><div class="h">Dub your first video</div><div class="mu">Drop a video or choose a file</div><span class="btn p" style="margin-top:8px">Choose a video</span></div><div class="g3"><div class="b">1 Add video</div><div class="b">2 Choose languages</div><div class="b">3 Review and download</div></div><div class="g2e"><div class="b">Browse models</div><div class="b">Read the docs</div></div></div></div></div></div></section>
+
+<!-- 2 MY PROJECTS -->
+<section class="scr" id="proj"><h2>2. My Projects <span class="mu" style="font-weight:400">/projects</span></h2>
+<p class="meta">Job: find, manage and open any project. Evolves the earlier Videos / Projects screen; the Continue card and processing panel move to the Dashboard.</p>
+<div class="pair"><div><p class="cap">Desktop, grid view</p>
+<div class="wf"><div class="tb"><div class="logo">LOGO</div><div class="navi"><span>Dashboard</span><b>My Projects</b><span>Models</span><span>Docs ↗</span></div><div class="av">A</div></div>
+<div class="body col">
+ <div class="row sp"><div><div class="h1">My projects</div><div class="mu">8 projects</div></div><span class="btn p">+ New project</span></div>
+ <div class="col" style="position:relative"><i class="n abs">1</i><div class="row w"><div class="in" style="flex:1;min-width:200px">🔍 Search projects <span style="margin-left:auto">/</span></div><span class="chip on">All 8</span><span class="chip">In progress 2</span><span class="chip">Needs a look 2</span><span class="chip">Dubbed 5</span><span class="chip">Not started 1</span></div>
+  <div class="row w"><div class="in">Any language ▾</div><div class="in">Recently edited ▾</div><span class="btn sm" style="position:relative"><i class="n abs" style="top:-12px;left:-6px">2</i>Select</span><span style="margin-left:auto" class="row"><span class="btn sm">▦ Grid</span><span class="btn sm">☰ List</span></span></div></div>
+ <div class="row w"><span class="mu">Filters:</span><span class="chip">Dubbed ✕</span><span class="chip">Hindi ✕</span><span class="mu" style="text-decoration:underline">Clear all</span></div>
+ <div class="g4" id="pg" style="position:relative"><i class="n abs">3</i></div>
+ <div style="text-align:center"><span class="btn">Load more</span></div>
+</div></div>
+<ul class="notes"><li><i class="n">1</i><span>Search and filters in one toolbar. Status chips with counts; language and sort selects. Filter state lives in the URL.</span></li><li><i class="n">2</i><span>Select mode (new): shows checkboxes on cards and a bulk bar (below). Project management = rename, delete, bulk delete. Duplicate and archive are later.</span></li><li><i class="n">3</i><span>Cards: thumbnail with duration, name, last edited, status chip, language chips, next-step button, ⋯ menu (Open, Rename, Delete).</span></li></ul>
+<p class="cap" style="margin-top:18px">Desktop, list view with bulk selection</p>
+<div class="wf"><div class="body col"><div class="row sp b" style="background:#f0f0f0"><span class="row"><b>3 selected</b><span class="btn sm">Delete</span></span><span class="btn sm">Cancel</span></div>
+<table class="tbl"><thead><tr><th>☐</th><th>Project</th><th>Status</th><th>Languages</th><th>Versions</th><th>Edited</th><th>Duration</th><th></th></tr></thead><tbody id="lt"></tbody></table></div></div></div>
+<div><p class="cap">Mobile</p><div class="wf m"><div class="tb"><div class="logo">LOGO</div><div class="av">A</div></div><div class="body col"><div class="h1">My projects</div><span class="btn p full">+ New project</span><div class="row"><div class="in" style="flex:1">🔍 Search</div><span class="btn">Filters <span class="chip">2</span></span></div><div class="mu">8 projects · Recently edited ▾</div><div id="pm" class="col"></div><span class="btn full">Load more</span></div></div>
+<ul class="notes"><li><span class="mu">Phone: filters and sort open in a bottom sheet; cards are one column; Select appears in the ⋯ menu and shows a bottom bulk bar.</span></li></ul></div></div></section>
+
+<!-- 3 DOCS HOME -->
+<section class="scr" id="dhome"><h2>3. Documentation, home <span class="mu" style="font-weight:400">/docs (public website)</span></h2>
+<p class="meta">Job: let users and developers find how to use, integrate and contribute. Part of the public website (Stage 05), not the app.</p>
+<div class="pair"><div><p class="cap">Desktop</p>
+<div class="wf"><div class="tb"><div class="logo">LOGO</div><div class="navi"><span>Home</span><span>Features</span><b>Docs</b><span>Models</span></div><div class="in" style="margin-left:20px;min-width:220px"><i class="n" style="margin-right:4px">1</i>Search docs <span style="margin-left:auto">⌘K</span></div><span class="btn sm" style="margin-left:auto">GitHub ↗</span><span class="btn sm">Theme</span></div>
+<div class="body col" style="padding:28px 24px"><div style="text-align:center"><div class="h1" style="font-size:26px;line-height:32px">DubCrafty documentation</div><div class="mu" style="margin:6px 0 12px">Use it, integrate it, extend it.</div><div class="in" style="max-width:480px;margin:0 auto;min-height:36px"><i class="n" style="margin-right:4px">2</i>🔍 Search the docs</div></div>
+ <div class="g3" style="position:relative"><i class="n abs">3</i><div class="b"><div class="ico"></div><div class="h" style="margin-top:6px">Use DubCrafty</div><div class="line"></div><div class="line s"></div><div class="mu">Quick start · User guide</div></div><div class="b"><div class="ico"></div><div class="h" style="margin-top:6px">Integrate</div><div class="line"></div><div class="line s"></div><div class="mu">API reference · Add a model</div></div><div class="b"><div class="ico"></div><div class="h" style="margin-top:6px">Contribute</div><div class="line"></div><div class="line s"></div><div class="mu">Architecture · Contributing</div></div></div>
+ <div class="g2e" style="position:relative"><i class="n abs">4</i><div class="b"><div class="h">Popular guides</div><div class="li">Your first dub</div><div class="li">Voice cloning and consent</div><div class="li">Choosing models and licences</div><div class="li">Fixing lines that are too long</div></div><div class="b"><i class="n abs">5</i><div class="h">What's new</div><div class="li"><span class="chip">v0.3</span> Release summary</div><div class="li"><span class="chip">v0.2</span> Release summary</div><div class="mu">Full changelog →</div></div></div>
+ <div class="b dash" style="text-align:center">Footer: GitHub · Licence · Privacy · Report an issue</div></div></div>
+<ul class="notes"><li><i class="n">1</i><span>Search in the header on every docs page (⌘K / "/" shortcut).</span></li><li><i class="n">2</i><span>Hero search is the main entry.</span></li><li><i class="n">3</i><span>Three paths matching the three audiences: use, integrate, contribute.</span></li><li><i class="n">4</i><span>Popular guides: 4-6 hand-picked links.</span></li><li><i class="n">5</i><span>What's new: latest release notes with link to the changelog.</span></li></ul></div>
+<div><p class="cap">Mobile</p><div class="wf m"><div class="tb"><div class="logo">LOGO</div><span style="margin-left:auto" class="btn sm">🔍</span><span class="btn sm">☰</span></div><div class="body col"><div class="h1">Documentation</div><div class="in">🔍 Search the docs</div><div class="b"><div class="h">Use DubCrafty</div><div class="mu">Quick start · User guide</div></div><div class="b"><div class="h">Integrate</div><div class="mu">API · Add a model</div></div><div class="b"><div class="h">Contribute</div><div class="mu">Architecture · Contributing</div></div><div class="b"><div class="h">Popular guides</div><div class="li">Your first dub</div><div class="li">Voice cloning and consent</div></div></div></div></div></div></section>
+
+<!-- 4 DOCS ARTICLE -->
+<section class="scr" id="dart"><h2>4. Documentation, article <span class="mu" style="font-weight:400">/docs/[section]/[page]</span></h2>
+<p class="meta">Job: read, copy code, move on. Three columns on desktop: navigation, article, on-this-page.</p>
+<div class="pair"><div><p class="cap">Desktop</p>
+<div class="wf"><div class="tb"><div class="logo">LOGO</div><div class="navi"><span>Home</span><b>Docs</b><span>Models</span></div><div class="in" style="margin-left:20px;min-width:200px">Search docs <span style="margin-left:auto">⌘K</span></div><span class="btn sm" style="margin-left:auto">GitHub ↗</span></div>
+<div class="shell"><div class="side" style="width:200px;position:relative"><i class="n abs">1</i><div class="h" style="padding:0 8px 4px">Getting started</div><div class="cur">Quick start</div><div>Your first dub</div><div class="h" style="padding:10px 8px 4px">User guide</div><div>Projects</div><div>Setup</div><div>Script</div><div>Result</div><div>Voice cloning</div><div class="h" style="padding:10px 8px 4px">Models</div><div>Catalog</div><div>Licences</div><div>Add a model</div><div class="h" style="padding:10px 8px 4px">API reference</div><div>Overview</div><div>Projects</div><div>Jobs</div><div class="h" style="padding:10px 8px 4px">Architecture</div><div>Contributing</div><div>FAQ</div></div>
+<div class="body col" style="flex:1;padding:18px 24px;position:relative"><i class="n abs" style="left:6px">2</i><div class="mu">Docs / Models / Add a model</div><div class="h1" style="font-size:24px;line-height:30px">Add a model</div><div class="mu">One-line summary of what this page covers.</div>
+ <div class="callout"><i class="n" style="margin-right:6px">3</i><b>Note</b> Callout variants: note, tip, warning, licence.</div>
+ <div class="h">Option A: catalog entry</div><div class="line"></div><div class="line m2"></div>
+ <div style="position:relative"><i class="n abs">4</i><div class="row" style="margin-bottom:-4px"><span class="chip on">Python</span><span class="chip">curl</span><span class="chip">JSON</span><span style="margin-left:auto" class="btn sm">Copy</span></div><div class="code">Model("my-model", "tts", ...)</div></div>
+ <table class="tbl"><thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td>id</td><td>string</td><td>…</td></tr><tr><td>stage</td><td>enum</td><td>…</td></tr></tbody></table>
+ <div class="row sp" style="position:relative"><i class="n abs">5</i><span class="btn">← Previous</span><span class="btn">Next →</span></div>
+ <div class="row sp mu"><span>Was this page helpful? 👍 👎</span><span>Edit on GitHub ↗</span></div></div>
+<div class="side" style="width:150px;border-right:0;border-left:1.5px solid #333;position:relative"><i class="n abs">6</i><div class="h" style="padding:0 8px 4px">On this page</div><div class="cur">Option A</div><div>Option B</div><div>Option C</div><div>Security</div></div></div></div>
+<ul class="notes"><li><i class="n">1</i><span>Left navigation: collapsible sections, current page highlighted, remembers scroll.</span></li><li><i class="n">2</i><span>Article: breadcrumb, one h1, short summary, then sections.</span></li><li><i class="n">3</i><span>Callouts: note, tip, warning, and a licence callout for model terms.</span></li><li><i class="n">4</i><span>Code blocks: language tabs, copy button, optional filename; tables for fields.</span></li><li><i class="n">5</i><span>Previous / Next within the section.</span></li><li><i class="n">6</i><span>On this page: headings of the article, highlights the one being read.</span></li></ul>
+<p class="cap" style="margin-top:14px">Docs sections proposed</p><div class="wf"><div class="body"><div class="g3"><div class="b"><div class="h">Getting started</div>Quick start, your first dub</div><div class="b"><div class="h">User guide</div>Projects, Setup, Script, Result, voice cloning, languages, models and licences</div><div class="b"><div class="h">Models</div>Catalog, licences, add a model (catalog, plugin, external program)</div><div class="b"><div class="h">API reference</div>Overview, projects, segments, jobs, models, errors</div><div class="b"><div class="h">Architecture</div>Pipeline, how sync works, data and storage</div><div class="b"><div class="h">Contributing and FAQ</div>Contributing, troubleshooting, changelog</div></div></div></div></div>
+<div><p class="cap">Mobile</p><div class="wf m"><div class="tb"><span class="btn sm">☰</span><div class="logo">LOGO</div><span style="margin-left:auto" class="btn sm">🔍</span></div><div class="body col"><div class="mu">Docs / Models / Add a model</div><div class="h1">Add a model</div><div class="mu">Summary line</div><div class="b row sp">On this page <span>▾</span></div><div class="callout"><b>Note</b> Callout</div><div class="h">Option A</div><div class="line"></div><div class="line m2"></div><div class="code">code block (scrolls sideways)</div><div class="row sp"><span class="btn">← Prev</span><span class="btn">Next →</span></div></div></div>
+<p class="cap" style="margin-top:14px">Mobile navigation drawer</p><div class="wf m"><div class="body col"><div class="row sp"><b>Menu</b><span class="btn sm">✕</span></div><div class="in">🔍 Search</div><div class="h">Getting started ▾</div><div class="h">User guide ▸</div><div class="h">Models ▸</div><div class="h">API reference ▸</div><div class="h">Architecture ▸</div></div></div></div></div></section>
+
+<!-- 5 SYSTEM CONFIGURATION -->
+<section class="scr" id="cfg"><h2>5. System configuration <span class="mu" style="font-weight:400">/admin/configuration</span></h2>
+<p class="meta">Job: let an administrator control system behaviour in one place. Model-specific settings stay on each model's page (Stage 08).</p>
+<div class="pair"><div><p class="cap">Desktop</p>
+<div class="wf" style="min-height:640px"><div class="tb"><div class="logo">LOGO</div><span class="chip">ADMIN</span><div class="av">A</div></div>
+<div class="shell"><div class="side" style="width:150px"><div>Overview</div><div>Models</div><div>Licences</div><div>Jobs</div><div>Users <span class="tag">P2</span></div><div class="cur">Configuration</div><div>Activity <span class="tag">P2</span></div></div>
+<div class="body col" style="flex:1;padding-bottom:70px"><div class="h1">Configuration</div>
+ <div class="b dash" style="position:relative"><i class="n abs">1</i>⚠ <b>Restart required</b> for 1 changed setting. <span class="btn sm">Restart engine</span></div>
+ <div class="row" style="align-items:flex-start;gap:14px"><div class="col" style="width:160px;flex:none;position:relative"><i class="n abs">2</i><div class="tab">General</div><div>Storage and retention</div><div>Processing</div><div>Models</div><div>Access and security</div><div>Voice cloning and consent</div><div>Notifications <span class="tag">P2</span></div><div>Diagnostics</div><div>Danger zone</div></div>
+ <div class="col" style="flex:1"><div class="b" style="position:relative"><i class="n abs">3</i><div class="h">Storage and retention</div>
+  <div class="li" style="border:0"><div style="flex:1"><b>Projects folder</b><div class="mu">Where videos and results are stored</div></div><div class="in" style="width:200px">~/DubCrafty/data</div></div>
+  <div class="li"><div style="flex:1"><b>Maximum upload size</b><div class="mu">Larger files are rejected</div></div><div class="in" style="width:120px">2 GB ▾</div></div>
+  <div class="li"><div style="flex:1"><b>Keep job history</b></div><div class="in" style="width:120px">30 days ▾</div></div>
+  <div class="li"><div style="flex:1"><b>Delete failed imports after</b></div><div class="in" style="width:120px">7 days ▾</div></div></div>
+ <div class="b" style="position:relative"><i class="n abs">4</i><div class="h">Processing</div>
+  <div class="li" style="border:0"><div style="flex:1"><b>Concurrent model jobs</b><div class="mu">1 on this computer</div></div><div class="in" style="width:80px">1</div></div>
+  <div class="li"><div style="flex:1"><b>Job timeout</b></div><div class="in" style="width:120px">30 min</div></div>
+  <div class="li"><div style="flex:1"><b>Port / address</b> <span class="tag">restart required</span></div><div class="in" style="width:160px">127.0.0.1:8765</div></div></div>
+ <div class="b dash" style="position:relative"><i class="n abs">5</i><div class="h">Voice cloning and consent</div><div class="li" style="border:0"><div style="flex:1">Require consent confirmation before cloning</div><span class="chip on">On</span></div><div class="mu">Cannot be turned off once hosted (P2)</div></div>
+ </div></div></div></div>
+<div class="sticky"><span><i class="n">6</i> 2 unsaved changes</span><span class="row"><span class="btn">Revert</span><span class="btn p">Save changes</span></span></div></div>
+<ul class="notes"><li><i class="n">1</i><span>Restart-required banner: some settings only take effect after the engine restarts; the page says which and offers the action.</span></li><li><i class="n">2</i><span>Section list (sticky) instead of one very long page. Sections: General, Storage and retention, Processing, Models, Access and security, Voice cloning and consent, Notifications (P2), Diagnostics, Danger zone.</span></li><li><i class="n">3</i><span>Each setting row: label, one-line help, control; changed rows are marked; units always visible.</span></li><li><i class="n">4</i><span>Processing: concurrency, timeout, network address. Settings that need a restart carry a tag.</span></li><li><i class="n">5</i><span>Voice cloning policy lives here because it is a safety setting (see Stage 08 privacy notes).</span></li><li><i class="n">6</i><span>Sticky save bar: unsaved count, Revert, Save changes. Leaving with unsaved changes asks first.</span></li></ul></div>
+<div><p class="cap">Mobile</p><div class="wf m"><div class="tb"><div class="logo">LOGO</div><div class="av">A</div></div><div class="body col"><div class="h1">Configuration</div><div class="callout">Read-only on phones. Use a larger screen to change settings.</div><div class="b row sp">General <span>›</span></div><div class="b row sp">Storage and retention <span>›</span></div><div class="b row sp">Processing <span>›</span></div><div class="b row sp">Models <span>›</span></div><div class="b row sp">Access and security <span>›</span></div><div class="b row sp">Voice cloning and consent <span>›</span></div><div class="b row sp">Diagnostics <span>›</span></div></div></div></div></div></section>
+
+<!-- 6 PROCESSING DEFAULTS -->
+<section class="scr" id="pref"><h2>6. User processing defaults <span class="mu" style="font-weight:400">/account → Processing</span></h2>
+<p class="meta">Job: let a user set how new projects are processed. Applies to new projects only; per-project choices in Setup always win.</p>
+<div class="pair"><div><p class="cap">Desktop</p>
+<div class="wf" style="min-height:560px"><div class="tb"><div class="logo">LOGO</div><div class="navi"><span>Dashboard</span><span>My Projects</span><span>Models</span><span>Docs ↗</span></div><div class="av">A</div></div>
+<div class="shell"><div class="side" style="width:170px"><div>Profile <span class="tag">P2</span></div><div>Preferences</div><div class="cur">Processing</div><div>Data and privacy</div><div>Notifications <span class="tag">P2</span></div><div>About</div></div>
+<div class="body col" style="flex:1;padding-bottom:70px"><div class="h1">Processing defaults</div><div class="mu">Applies to new projects. Existing projects don't change.</div>
+ <div class="b" style="position:relative"><i class="n abs">1</i><div class="h">Languages</div><div class="row w" style="margin-top:6px"><div class="in" style="width:160px">Source: English ▾</div><span class="chip">Hindi ✕</span><span class="chip">Marathi ✕</span><span class="btn sm">+ Add</span></div></div>
+ <div class="b" style="position:relative"><i class="n abs">2</i><div class="h">How it will be dubbed (recipe)</div>
+  <div class="li" style="border:0"><span class="mu" style="width:90px">Listen</span><span style="flex:1">Model name</span><span class="btn sm">Change</span></div><div class="li"><span class="mu" style="width:90px">Translate</span><span style="flex:1">Model name</span><span class="btn sm">Change</span></div><div class="li"><span class="mu" style="width:90px">Voice</span><span style="flex:1">Model name</span><span class="btn sm">Change</span></div><div class="li"><span class="mu" style="width:90px">Original audio</span><span style="flex:1">Replace original voice</span><span class="btn sm">Change</span></div><div class="li"><span class="mu" style="width:90px">Lip sync</span><span style="flex:1">Model name or none</span><span class="btn sm">Change</span></div></div>
+ <div class="b" style="position:relative"><i class="n abs">3</i><div class="h">Timing</div><div class="row w" style="margin-top:6px"><div style="flex:1;min-width:180px">Maximum speed-up<div class="bar" style="margin-top:6px"><i style="right:60%"></i></div></div><div class="in" style="width:140px">Voice attempts: 3</div></div></div>
+ <div class="b" style="position:relative"><i class="n abs">4</i><div class="h">When a dub finishes</div><div class="li" style="border:0"><span style="flex:1">Notify me <span class="tag">P2</span></span><span class="chip">Off</span></div><div class="li"><span style="flex:1">Open the result automatically</span><span class="chip on">Off</span></div></div>
+</div></div><div class="sticky"><span class="mu">No changes</span><span class="row"><span class="btn">Revert</span><span class="btn p">Save changes</span></span></div></div>
+<ul class="notes"><li><i class="n">1</i><span>Default source and target languages pre-fill Setup.</span></li><li><i class="n">2</i><span>Default recipe uses the same row component as Setup. Only enabled, installed models are offered; "Change" opens the same picker.</span></li><li><i class="n">3</i><span>Timing defaults that pre-fill Setup's Timing options (fields confirmed against the backend at build time).</span></li><li><i class="n">4</i><span>After-dub behaviour. Voice cloning is never a default: consent is asked per project.</span></li></ul></div>
+<div><p class="cap">Mobile</p><div class="wf m"><div class="tb"><span class="btn sm">‹</span><b>Processing defaults</b></div><div class="body col"><div class="mu">Applies to new projects.</div><div class="b"><div class="h">Languages</div><div class="chip">Hindi ✕</div> <div class="chip">Marathi ✕</div></div><div class="b"><div class="h">Recipe</div><div class="li" style="border:0">Listen · Model <span class="btn sm" style="margin-left:auto">Change</span></div><div class="li">Voice · Model <span class="btn sm" style="margin-left:auto">Change</span></div></div><div class="b"><div class="h">Timing</div><div class="bar" style="margin-top:6px"><i></i></div></div><span class="btn p full">Save changes</span></div></div></div></div></section>
+</div>
+<script>
+function $(id){return document.getElementById(id)}
+var acts=['✔ Dub finished · Product demo (Hindi)|2 h ago','✖ Import failed · Cooking tutorial|Yesterday','✎ Script created · Self intro|Yesterday','⬇ Model downloaded · Chatterbox|2 days ago','✔ Dub finished · Launch announcement|3 days ago','✎ Script edited · Team update Q3|4 days ago'];
+$('act').innerHTML=acts.map(function(a){a=a.split('|');return '<div class="li"><div class="ico"></div><div style="flex:1">'+a[0].slice(2)+'<div class="mu">'+a[1]+'</div></div></div>'}).join('');
+$('qa').innerHTML=['+ New project','Review lines to check (3)','Browse models','Read the docs ↗'].map(function(t){return '<div class="b" style="text-align:center"><div class="ico" style="margin:0 auto 6px"></div>'+t+'</div>'}).join('');
+var card=function(c){return '<div class="b"><div class="ph" style="height:60px">thumb</div><div class="h" style="margin-top:6px">Project name</div><div class="mu">Edited 2 h ago · 2 versions</div><div style="margin:4px 0"><span class="chip">'+(c||'Dubbed')+'</span> <span class="chip">Hindi</span></div><span class="btn sm full">Next step</span></div>'};
+$('rp').innerHTML=card('Script ready')+card()+card('Needs setup')+card();
+$('pg').innerHTML+=[card('Dubbing 62%'),card('Script ready'),card(),card('Import failed'),card('Needs a look'),card('Needs setup'),card(),card()].join('');
+$('lt').innerHTML=[['Product demo','Dubbing 62%','Hindi','1','Just now','04:20'],['Self intro','Script ready','Hindi, Marathi','—','2 h ago','01:12'],['Launch announcement','Dubbed','Hindi, +3','3','Yesterday','02:45'],['Cooking tutorial','Import failed','—','—','Yesterday','10:05']].map(function(r,i){return '<tr><td>'+(i<3?'☑':'☐')+'</td><td><b>'+r[0]+'</b></td><td><span class="chip">'+r[1]+'</span></td><td>'+r[2]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td><td>'+r[5]+'</td><td>⋯</td></tr>'}).join('');
+$('pm').innerHTML=card('Dubbing 62%')+card('Script ready')+card();
+$('dm').innerHTML='<div class="b dash"><div class="h1">Welcome back</div></div><span class="btn p full">+ New project</span><div class="g4"><div class="b stat"><b>8</b>Projects</div><div class="b stat"><b>5</b>Dubbed</div><div class="b stat"><b>12</b>Versions</div><div class="b stat"><b>3</b>To check</div></div><div class="b"><div class="mu" style="font-size:10px">CONTINUE</div><div class="row"><div class="ph" style="width:70px;height:40px">thumb</div><div class="h">Project name</div></div><span class="btn sm full" style="margin-top:6px">Review script →</span></div><div class="b"><div class="h">Processing jobs</div><div class="bar" style="margin-top:6px"><i></i></div></div><div class="b"><div class="h">Recent activity</div>'+acts.slice(0,3).map(function(a){return '<div class="li"><div class="ico"></div><div>'+a.split("|")[0].slice(2)+'</div></div>'}).join('')+'</div><div class="h">Quick actions</div><div class="g2e"><div class="b">New project</div><div class="b">Lines to check</div><div class="b">Models</div><div class="b">Docs ↗</div></div><div class="h">Recent projects</div>'+card('Script ready');
+</script>
+</body>
+</html>

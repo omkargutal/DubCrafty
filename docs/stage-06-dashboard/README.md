@@ -1,3 +1,5 @@
+> **Revision (Stage 11):** the Projects screen specified here becomes **My Projects** at `/projects`; `/` becomes a separate **Dashboard** (stats, activity, processing, quick actions). The Continue card and processing panel move to the Dashboard. See `stage-11-dashboard-docs-config/`.
+
 # Stage 06: User Dashboard Design
 
 | Deliverable | File |

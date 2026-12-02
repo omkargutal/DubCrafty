@@ -3,6 +3,8 @@
 Approving this file means: build in this order, meet these gates, and use `tokens.css` + [components.md](components.md) as the source of truth.
 Phase 1 = local build and test. Phase 2 (deployment) items are listed at the end and are **not** started.
 
+> **Pending update:** Stage 11 adds Dashboard, My Projects, Documentation and Configuration, and the build order must follow the stated priority (design system, Studio, Dashboard/My Projects, landing, Admin, validation) with approval after every milestone. This file will be reissued after Stage 11 is approved; until then M3 below reads as "shell + minimal project opening".
+
 ## 0. Preconditions (before the first commit of code)
 - [ ] Answers to the 5 inputs in [README.md](README.md#2-inputs-needed-before-coding-starts-phase-1) (library name, last-edited field, version↔language, timing fields, job stage names).
 - [ ] Decide: Storybook or an in-app `/dev/components` page for the component review.
