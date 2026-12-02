@@ -1,0 +1,208 @@
+/* Equaliser spinner */
+.eq {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.eq i {
+  width: 3px;
+  height: 40%;
+  border-radius: 2px;
+  background: currentColor;
+  animation: eq 1s ease-in-out infinite;
+}
+.eq i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.eq i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes eq {
+  0%,
+  100% {
+    height: 25%;
+  }
+  50% {
+    height: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eq i {
+    animation: none;
+    height: 60%;
+  }
+}
+
+/* Skeleton */
+.skeleton {
+  display: block;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, var(--raised) 0, var(--border) 50%, var(--raised) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
+
+/* Status chip */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  background: var(--raised);
+  color: var(--text-muted);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.chip[data-tone="success"] {
+  background: var(--success-bg);
+  color: var(--success);
+}
+.chip[data-tone="attention"] {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+.chip[data-tone="error"] {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+.chip[data-tone="info"] {
+  background: var(--info-bg);
+  color: var(--info);
+}
+.chip[data-tone="working"] {
+  background: var(--brand-tint);
+  color: var(--brand-text);
+}
+
+/* Banner */
+.banner {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--info);
+  border-radius: var(--radius-md);
+  background: var(--info-bg);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+}
+.banner[data-tone="success"] {
+  border-color: var(--success);
+  background: var(--success-bg);
+}
+.banner[data-tone="warning"] {
+  border-color: var(--warning);
+  background: var(--warning-bg);
+}
+.banner[data-tone="error"] {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+}
+.bannerIcon {
+  margin-top: 2px;
+  color: var(--info);
+  flex: none;
+}
+.banner[data-tone="success"] .bannerIcon {
+  color: var(--success);
+}
+.banner[data-tone="warning"] .bannerIcon {
+  color: var(--warning);
+}
+.banner[data-tone="error"] .bannerIcon {
+  color: var(--danger);
+}
+.bannerBody {
+  flex: 1;
+  min-width: 0;
+}
+.bannerAction {
+  margin-top: var(--space-2);
+}
+
+/* Progress */
+.progress {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--raised);
+  overflow: hidden;
+}
+.progressFill {
+  display: block;
+  height: 100%;
+  background: var(--brand);
+  transition: width var(--dur-base) var(--ease-out);
+}
+.progress[data-indeterminate] .progressFill {
+  width: 35%;
+  animation: slide 1.2s ease-in-out infinite;
+}
+@keyframes slide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .progress[data-indeterminate] .progressFill {
+    animation: none;
+    width: 100%;
+    opacity: 0.5;
+  }
+}
+
+/* Empty / error state */
+.state {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  max-width: 520px;
+  margin: 0 auto;
+  padding: var(--space-12) var(--space-4);
+  text-align: center;
+}
+.state h2 {
+  margin-top: var(--space-2);
+}
+.stateText {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+}
+.stateActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+.details {
+  margin-top: var(--space-3);
+  font-size: var(--fs-caption);
+  color: var(--text-muted);
+}
+.details summary {
+  cursor: pointer;
+}
+.details code {
+  display: block;
+  margin-top: var(--space-1);
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}

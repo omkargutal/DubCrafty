@@ -50,6 +50,7 @@ Add `--radius-xs`; replace `#FFF` literals with `--on-danger-solid`; replace moc
 ## B. Accessibility review (target: WCAG 2.2 AA)
 ### B1. Measured contrast (both themes, from `tokens.css`)
 All text pairs pass 4.5:1 (lowest: success text on its tint, light theme, **4.68**). All control borders now pass 3:1 on `bg`, `surface` and `raised` (lowest **3.25** light, **3.36** dark). Speaker badges pass 4.5:1 in both themes after the fix. Placeholder text passes (4.97 light, 5.27 dark).
+**Correction (found by the automated scan in M2):** this review measured brand green on the page background but not on its own translucent tint, where it is 4.35:1 in the light theme. Fixed with a new `--brand-text` token. Lesson: composite pairs (tint over surface) must be measured too.
 Two pairs sit close to the limit and need care in the build: success-on-tint (light) and control border on raised (light, 3.25).
 
 ### B2. DOM checks (8 rendered pages)

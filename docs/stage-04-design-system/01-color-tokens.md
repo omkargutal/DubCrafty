@@ -20,6 +20,7 @@ Components never reference a primitive or a hex value; they reference a semantic
 | `--success` `--warning` `--danger` `--info` | green / amber / red / blue | brighter variants | Status text and icons |
 | `--*-bg` | pale tints | deep tints | Status banners and consent block |
 | `--danger-solid` | #B42332 | #B42332 | Filled danger button in confirm dialogs |
+| `--brand-text` | #096349 | #2DD4A3 | Text on `--brand-tint` (working chip, avatar). Added in M2: brand green on its own tint measured 4.35:1 in light, below 4.5:1 |
 | `--focus-ring` | #0B7A5C | #2DD4A3 | `:focus-visible` outline |
 | `--playhead`, `--selection` | ink, amber | white, amber | Timeline |
 | `--speaker-1..6` | see below | see below | Speaker badges, timeline lanes |

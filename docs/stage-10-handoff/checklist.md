@@ -33,7 +33,7 @@ frontend/
 | # | Milestone | Scope | Exit criteria |
 |---|---|---|---|
 | M1 | Foundation | Scaffold, tokens, theme, fonts, Lucide, lint, CI, API client, error mapping | Blank shell in light and dark; token lint passes; axe clean. **Delivered, awaiting approval** (see frontend/README.md) |
-| M2 | Component library (batch 1-3) | Components per build order 1-3 | All states pages; role and keyboard tests; axe clean; both themes |
+| M2 | Component library (batch 1-3) | Components per build order 1-3 | All states pages; role and keyboard tests; axe clean; both themes **Delivered, awaiting approval.** Deferred by dependency: Combobox (M4), FileDropZone (M3), ScriptLineEditor (M5), custom icons (lip-sync, versions) |
 | M3 | Shell + Projects | Top bar, tab bar, job bar, toasts, Projects, Create project, search and filters, states | Parity rows for Videos ticked; responsive at 390/820/1280; empty/loading/error done |
 | M4 | Setup | All sections, model picker, consent, timing, footer bar | Parity rows ticked; blocked-reason copy; autosave |
 | M5 | Script (part 1) | Toolbar, line cards, player, edit, select, missed speech, split/join, previews, autosave + Save edits | Parity rows ticked except timeline; read-only while dubbing |
