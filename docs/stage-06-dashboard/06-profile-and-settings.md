@@ -33,4 +33,4 @@ Default languages and recipe pre-fill Setup for new projects, which shortens the
 - Sessions list ("signed in on 2 devices", Sign out everywhere) is a later addition.
 
 ## Accessibility
-Sub-nav is a `nav` with `aria-current`; each section is a labelled region with one `h2`; theme control is a radio group, not a toggle; avatar button has an accessible name "Account menu, Gaurav" (uses the display name).
+Sub-nav is a `nav` with `aria-current`; each section is a labelled region with one `h2`; theme control is a radio group, not a toggle; avatar button has an accessible name "Account menu, Alex" (uses the display name).

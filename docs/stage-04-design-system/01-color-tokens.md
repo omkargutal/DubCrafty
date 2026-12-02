@@ -11,7 +11,7 @@ Components never reference a primitive or a hex value; they reference a semantic
 | `--overlay` | #FFFFFF | #1A212D | Dropdowns, modals, toasts |
 | `--scrim` | 50% ink | 60% black | Behind modals |
 | `--border` | #DDE2EA | #263041 | Decorative dividers and card edges |
-| `--border-control` | #7A8699 | #5B6A82 | Inputs and control edges (>= 3:1) |
+| `--border-control` | #7A8699 | #64738B | Inputs and control edges (>= 3:1) |
 | `--text` | #10151C | #EEF2F7 | Default text |
 | `--text-muted` | #566174 | #9AA6B8 | Secondary text |
 | `--text-placeholder` | #667085 | #7F8CA0 | Placeholder (never the only label) |
@@ -23,6 +23,7 @@ Components never reference a primitive or a hex value; they reference a semantic
 | `--focus-ring` | #0B7A5C | #2DD4A3 | `:focus-visible` outline |
 | `--playhead`, `--selection` | ink, amber | white, amber | Timeline |
 | `--speaker-1..6` | see below | see below | Speaker badges, timeline lanes |
+| `--on-speaker` | #FFFFFF | #04140E | Text on a speaker-coloured badge (5.4 to 6.4 light, 7.8 to 12.1 dark) |
 
 ## Speaker palette (promised in Stage 02, now validated)
 | | 1 | 2 | 3 | 4 | 5 | 6 |
@@ -43,7 +44,7 @@ Speaker colours are also used in the timeline lane and the line card's left edge
 | `--on-brand` on `--brand-hover`, dark / light | 11.4 / 7.3 |
 | White on `--danger-solid` | 6.5 |
 | Placeholder on surface, dark / light | 5.3 / 5.0 |
-| Control border on surface | 3.3 to 3.7 |
+| Control border on surface, raised and bg | 3.3 to 4.0 (dark border raised from #5B6A82 to #64738B in Stage 10 after the audit measured 2.95:1 on raised surfaces) |
 | Status text on matching surfaces | 5.8 to 8.9 |
 
 ## Rules

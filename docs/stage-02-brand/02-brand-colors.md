@@ -13,7 +13,7 @@ Green is kept from the original prototype as a bridge, but brighter and paired w
 | Card surface | | `#121720` | `#FFFFFF` |
 | Raised surface (menus, hover) | | `#1A212D` | `#EEF1F5` |
 | Hairline border | | `#263041` | `#DDE2EA` |
-| Input / control border | | `#5B6A82` | `#7A8699` |
+| Input / control border | | `#64738B` | `#7A8699` |
 | Text | | `#EEF2F7` | `#10151C` |
 | Muted text | | `#9AA6B8` | `#566174` |
 
