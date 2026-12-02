@@ -123,12 +123,15 @@ describe("VideoCard", () => {
     lastEdited: new Date(Date.now() - 2 * 3_600_000).toISOString(),
     languages: ["hi", "mr", "fr", "de"],
     versionCount: 3,
-    nextStep: { label: "Review script", href: "/projects/p1/script" },
   };
 
   it("has one link target named with its status, a next-step link and a named menu", () => {
     render(
-      <VideoCard project={project} menuItems={[{ id: "rename", label: "Rename", onSelect: vi.fn() }]} />,
+      <VideoCard
+        project={project}
+        menuItems={[{ id: "rename", label: "Rename", onSelect: vi.fn() }]}
+        nextStep={{ kind: "link", label: "Review script", href: "/projects/p1/script" }}
+      />,
     );
     expect(screen.getByRole("link", { name: /Product demo, Review Required/ })).toHaveAttribute(
       "href",
@@ -142,7 +145,13 @@ describe("VideoCard", () => {
   });
 
   it("shows duration, three languages plus a count, versions and last edited", () => {
-    render(<VideoCard project={project} menuItems={[]} />);
+    render(
+      <VideoCard
+        project={project}
+        menuItems={[]}
+        nextStep={{ kind: "link", label: "Review script", href: "/projects/p1/script" }}
+      />,
+    );
     expect(screen.getByText("4:20")).toBeInTheDocument();
     expect(screen.getByText("Hindi")).toBeInTheDocument();
     expect(screen.getByText("+1")).toBeInTheDocument();

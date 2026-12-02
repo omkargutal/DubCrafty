@@ -28,3 +28,4 @@ export * from "./Tabs";
 export * from "./Steps";
 export * from "./Table";
 export * from "./VideoCard";
+export * from "./FileDropZone";

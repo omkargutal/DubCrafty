@@ -85,3 +85,19 @@ export function stageStates(
     return { id, state: "current" };
   });
 }
+
+/** The engine reports job states (queued, running, done, error, cancelled); the interface shows the overall statuses. */
+export function jobStatusFromState(state: "queued" | "running" | "done" | "error" | "cancelled"): JobStatus {
+  switch (state) {
+    case "queued":
+      return "queued";
+    case "running":
+      return "processing";
+    case "done":
+      return "completed";
+    case "error":
+      return "failed";
+    case "cancelled":
+      return "cancelled";
+  }
+}

@@ -1,0 +1,850 @@
+openapi: 3.1.0
+info:
+  title: DubCrafty engine API
+  version: 0.1.0-draft
+  description: |
+    The contract between the DubCrafty frontend and the Python engine. The frontend implements against this
+    file and a mock server that follows it; the backend implements it independently. Neither side invents
+    behaviour: if something is not here, change this file first (review it like code).
+
+    Every operation carries `x-status`:
+    - `existing`: the engine already does this today (read from the current engine code).
+    - `extended`: exists today; this contract adds fields or rules. Additions are marked `x-new` on the field.
+    - `new`: does not exist yet; the backend must build it.
+
+    Browser access: the frontend runs on its own origin (for example http://localhost:3000). The engine must send
+    CORS headers for the configured frontend origin and its same-origin check on non-GET requests (today it rejects
+    any `Origin` that differs from its own host) must accept that origin. This is a backend change.
+
+    Conventions: ids are 12-character lowercase hex. Times are Unix seconds (float). Errors use
+    `{ "detail": ... }` with the status codes listed per operation (404 unknown item, 409 a job is already running
+    for the project, 413 too large, 415 unsupported file, 422 invalid input). Long work is always a Job.
+  license:
+    name: TBD (project licence not chosen yet)
+servers:
+  - url: http://127.0.0.1:8765
+    description: Local engine (default). A deployment sets its own base URL.
+tags:
+  - name: Projects
+  - name: Media
+  - name: Catalog
+  - name: Script
+  - name: Speakers
+  - name: Jobs
+  - name: Versions
+
+paths:
+  /api/projects:
+    get:
+      tags: [Projects]
+      operationId: listProjects
+      summary: List projects, newest activity first
+      x-status: extended
+      description: |
+        Today the list returns id, name, created, languages, video, line and render counts.
+        Extended with `updated` ("Last edited"), a derived overall `status`, the languages that have a version,
+        and the active job, so a card can be drawn without further requests.
+      responses:
+        "200":
+          description: Projects
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/ProjectSummary" }
+    post:
+      tags: [Projects]
+      operationId: createProject
+      summary: Create a project by uploading a video
+      x-status: existing
+      description: |
+        Stores the upload, checks it is a video, creates the project and starts the import job
+        (convert to constant frame rate, thumbnail, waveform). Limit 2 GB. Allowed types: mp4, mov, m4v, mkv, webm, avi.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+                name: { type: string, description: "Defaults to the file name without extension." }
+                source_lang: { type: string, description: "Language code, or empty to choose later." }
+                target_langs: { type: string, description: "JSON array of language codes, as a string.", example: '["hi","mr"]' }
+      responses:
+        "200":
+          description: The new project and its import job
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [project, job]
+                properties:
+                  project: { $ref: "#/components/schemas/Project" }
+                  job: { $ref: "#/components/schemas/Job" }
+        "413": { $ref: "#/components/responses/Error" }
+        "415": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+
+  /api/projects/{pid}:
+    parameters:
+      - { $ref: "#/components/parameters/ProjectId" }
+    get:
+      tags: [Projects]
+      operationId: getProject
+      summary: One project with its script, speakers and versions
+      x-status: extended
+      responses:
+        "200":
+          description: The project, plus its queued or running jobs
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Project" }
+        "404": { $ref: "#/components/responses/Error" }
+    patch:
+      tags: [Projects]
+      operationId: updateProject
+      summary: Change project settings (only the fields sent change)
+      x-status: extended
+      description: |
+        Languages, model per stage, options (including the timing mode) and voice-cloning consent.
+        Lip sync is switched off by choosing the model `none` for the `lipsync` stage; the job stages then omit it.
+        Fails with 409 while a job runs for this project.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProjectPatch" }
+      responses:
+        "200":
+          description: The updated project
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Project" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [Projects]
+      operationId: deleteProject
+      summary: Delete a project and all its files
+      x-status: existing
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok]
+                properties: { ok: { type: boolean } }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+
+  /api/projects/{pid}/retry-import:
+    parameters:
+      - { $ref: "#/components/parameters/ProjectId" }
+    post:
+      tags: [Projects]
+      operationId: retryImport
+      summary: Run the import again after it failed
+      x-status: existing
+      responses:
+        "200":
+          description: The new import job
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Job" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+
+  /api/projects/{pid}/complete:
+    parameters:
+      - { $ref: "#/components/parameters/ProjectId" }
+    post:
+      tags: [Projects]
+      operationId: completeProject
+      summary: Mark a project Completed after review, or skip the review
+      x-status: new
+      description: |
+        Review Required means the generated content is ready and should be reviewed. The user finishes the project
+        by reviewing it or by explicitly skipping the review. Export stays available either way.
+        409 when a job is running or when there is nothing to review yet; 422 when `skipped_review` is missing.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [skipped_review]
+              properties:
+                skipped_review: { type: boolean }
+      responses:
+        "200":
+          description: The project with status `completed`
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Project" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+
+  /media/{pid}/{path}:
+    get:
+      tags: [Media]
+      operationId: getMedia
+      summary: A project's file (video, thumbnail, waveform, audio, subtitles)
+      x-status: existing
+      description: |
+        Never serves anything outside the project's folder. `?download=true` sends it as an attachment (export).
+        Well-known paths: `thumb.jpg`, `video.mp4` (the prepared original), `peaks.json` (the waveform: an array of
+        0 to 1 values, 40 per second), `renders/{rid}/dubbed.mp4`, `renders/{rid}/subtitles.srt`,
+        `renders/{rid}/mix.wav`, `renders/{rid}/report.json`, `refs/{speaker}.wav` (a voice sample).
+        Preview audio for one line is the path returned in the finished preview job's `result`.
+      parameters:
+        - { $ref: "#/components/parameters/ProjectId" }
+        - { name: path, in: path, required: true, schema: { type: string }, allowReserved: true }
+        - { name: download, in: query, schema: { type: boolean, default: false } }
+      responses:
+        "200":
+          description: The file
+          content:
+            "*/*":
+              schema: { type: string, format: binary }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /api/catalog:
+    get:
+      tags: [Catalog]
+      operationId: getCatalog
+      summary: Everything the Setup screen needs to build its choices
+      x-status: existing
+      responses:
+        "200":
+          description: Stages, models, defaults, languages and default options
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Catalog" }
+
+  /api/models/{model_id}/download:
+    post:
+      tags: [Catalog]
+      operationId: downloadModel
+      summary: Download a model (one job per model; a second request returns the running one)
+      x-status: existing
+      parameters:
+        - { name: model_id, in: path, required: true, schema: { type: string }, allowReserved: true }
+      responses:
+        "200":
+          description: The download job
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Job" }
+        "400": { $ref: "#/components/responses/Error" }
+
+  /api/projects/{pid}/segments:
+    parameters:
+      - { $ref: "#/components/parameters/ProjectId" }
+    put:
+      tags: [Script]
+      operationId: replaceSegments
+      summary: Replace the whole script with the lines sent
+      x-status: existing
+      description: |
+        Lines must be at least 0.2 s long, end before the video does and not overlap (422 otherwise).
+        Word timings are kept only for lines whose start and original text did not change.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items: { $ref: "#/components/schemas/Segment" }
+      responses:
+        "200":
+          description: The updated project
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Project" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+
+  /api/projects/{pid}/transcribe:
+    parameters:
+      - { $ref: "#/components/parameters/ProjectId" }
+    post:
+      tags: [Script]
+      operationId: transcribe
+      summary: Transcribe the original speech, and optionally translate into every target language
+      x-status: existing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                translate: { type: boolean, default: true }
+      responses:
+        "200":
+          description: The job
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Job" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+
+  /api/projects/{pid}/translate:
+    parameters:
+      - { $ref: "#/components/parameters/ProjectId" }
+    post:
+      tags: [Script]
+      operationId: translate
+      summary: Translate lines into one language
+      x-status: existing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [lang]
+              properties:
+                lang: { type: string }
+                segment_ids: { type: [array, "null"], items: { type: string }, description: "Only these lines; null for all." }
+                overwrite: { type: boolean, default: false }
+      responses:
+        "200":
+          description: The job
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Job" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+
+  /api/projects/{pid}/preview:
+    parameters:
+      - { $ref: "#/components/parameters/ProjectId" }
+    post:
+      tags: [Script]
+      operationId: previewLine
+      summary: Speak one line (also "try another take" with regenerate)
+      x-status: existing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [lang, segment_id]
+              properties:
+                lang: { type: string }
+                segment_id: { type: string }
+                regenerate: { type: boolean, default: false }
+      responses:
+        "200":
+          description: The job; its finished `result` holds the audio path under /media
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Job" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+
+  /api/projects/{pid}/speakers/{speaker}:
+    parameters:
+      - { $ref: "#/components/parameters/ProjectId" }
+      - { $ref: "#/components/parameters/Speaker" }
+    patch:
+      tags: [Speakers]
+      operationId: renameSpeaker
+      summary: Rename a speaker
+      x-status: new
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, minLength: 1, maxLength: 60 }
+      responses:
+        "200":
+          description: The updated project
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Project" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+
+  /api/projects/{pid}/speakers/{speaker}/reference:
+    parameters:
+      - { $ref: "#/components/parameters/ProjectId" }
+      - { $ref: "#/components/parameters/Speaker" }
+    post:
+      tags: [Speakers]
+      operationId: uploadVoiceReference
+      summary: Upload a voice sample for a speaker (first 15 seconds are used)
+      x-status: existing
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+                ref_text: { type: string, description: "What the sample says, if known." }
+      responses:
+        "200":
+          description: The updated project
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Project" }
+        "404": { $ref: "#/components/responses/Error" }
+        "415": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [Speakers]
+      operationId: clearVoiceReference
+      summary: Remove a speaker's voice sample
+      x-status: existing
+      responses:
+        "200":
+          description: The updated project
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Project" }
+        "409": { $ref: "#/components/responses/Error" }
+
+  /api/projects/{pid}/render:
+    parameters:
+      - { $ref: "#/components/parameters/ProjectId" }
+    post:
+      tags: [Versions]
+      operationId: renderVersion
+      summary: Dub and lip sync the selected lines into a new version for one language
+      x-status: extended
+      description: |
+        Always creates a NEW version for that language; earlier versions are never overwritten. The version records
+        the models, voice and settings (including the timing mode) used. If a timing target cannot be met the
+        affected lines are reported with a fit status; generated speech is never silently cut off.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [lang]
+              properties:
+                lang: { type: string }
+      responses:
+        "200":
+          description: The job; its finished `result` identifies the new version
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Job" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+
+  /api/projects/{pid}/renders/{rid}:
+    parameters:
+      - { $ref: "#/components/parameters/ProjectId" }
+      - { name: rid, in: path, required: true, schema: { $ref: "#/components/schemas/Id" } }
+    delete:
+      tags: [Versions]
+      operationId: deleteVersion
+      summary: Delete one version
+      x-status: existing
+      responses:
+        "200":
+          description: The updated project
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Project" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+
+  /api/jobs:
+    get:
+      tags: [Jobs]
+      operationId: listJobs
+      summary: Recent jobs (dashboard activity, processing panel, admin)
+      x-status: new
+      description: |
+        Today jobs can only be fetched one by one and live in memory. The dashboard and admin screens need a list and
+        a history that survives a restart (retention is a setting).
+      parameters:
+        - { name: project, in: query, schema: { $ref: "#/components/schemas/Id" } }
+        - { name: status, in: query, schema: { $ref: "#/components/schemas/JobState" } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 200, default: 50 } }
+      responses:
+        "200":
+          description: Jobs, newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Job" }
+
+  /api/jobs/{job_id}:
+    parameters:
+      - { name: job_id, in: path, required: true, schema: { $ref: "#/components/schemas/Id" } }
+    get:
+      tags: [Jobs]
+      operationId: getJob
+      summary: Progress of one job (poll this)
+      x-status: extended
+      responses:
+        "200":
+          description: The job
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Job" }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /api/jobs/{job_id}/cancel:
+    parameters:
+      - { name: job_id, in: path, required: true, schema: { $ref: "#/components/schemas/Id" } }
+    post:
+      tags: [Jobs]
+      operationId: cancelJob
+      summary: Ask a job to stop
+      x-status: existing
+      responses:
+        "200":
+          description: The job (it stops at its next progress report)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Job" }
+        "404": { $ref: "#/components/responses/Error" }
+
+components:
+  parameters:
+    ProjectId:
+      name: pid
+      in: path
+      required: true
+      schema: { $ref: "#/components/schemas/Id" }
+    Speaker:
+      name: speaker
+      in: path
+      required: true
+      schema: { type: string, pattern: "^S[1-9][0-9]?$" }
+
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorBody" }
+
+  schemas:
+    Id:
+      type: string
+      pattern: "^[a-f0-9]{12}$"
+
+    ErrorBody:
+      type: object
+      required: [detail]
+      properties:
+        detail:
+          description: A plain message, or a list of field errors for 422.
+          oneOf:
+            - type: string
+            - type: array
+              items: { type: object, additionalProperties: true }
+
+    ProjectStatus:
+      type: string
+      x-new: true
+      description: |
+        The seven overall statuses, derived by the engine (no extra statuses for single stages):
+        `draft` imported, nothing started; `queued` a job waits; `processing` a job runs; `review_required` generated
+        content (script and/or versions) is ready and not yet reviewed; `completed` the user finished or skipped the
+        review; `failed` the last job failed; `cancelled` the user cancelled the last job.
+      enum: [draft, queued, processing, review_required, completed, failed, cancelled]
+
+    VideoInfo:
+      type: object
+      required: [duration, has_video, has_audio]
+      properties:
+        duration: { type: number }
+        has_video: { type: boolean }
+        has_audio: { type: boolean }
+        width: { type: integer }
+        height: { type: integer }
+        fps: { type: number }
+
+    ProjectSummary:
+      type: object
+      required: [id, name, created, updated, status, target_langs, video, lines, renders]
+      properties:
+        id: { $ref: "#/components/schemas/Id" }
+        name: { type: string }
+        created: { type: number }
+        updated:
+          type: number
+          x-new: true
+          description: When the project last changed ("Last edited"). Not stored today (only `created`).
+        status: { $ref: "#/components/schemas/ProjectStatus" }
+        source_lang: { type: string }
+        target_langs: { type: array, items: { type: string } }
+        video: { oneOf: [{ $ref: "#/components/schemas/VideoInfo" }, { type: "null" }] }
+        lines: { type: integer }
+        renders: { type: integer, description: "Number of versions." }
+        dubbed_langs:
+          type: array
+          x-new: true
+          items: { type: string }
+          description: Languages that have at least one version.
+        flagged_lines:
+          type: integer
+          x-new: true
+          description: Lines needing a look in the newest version of each language (rushed, clipped, borrowed).
+        active_job:
+          x-new: true
+          oneOf: [{ $ref: "#/components/schemas/Job" }, { type: "null" }]
+
+    Project:
+      type: object
+      required: [id, name, created, updated, status, ready, target_langs, models, options, consent, speakers, segments, renders, video]
+      properties:
+        id: { $ref: "#/components/schemas/Id" }
+        name: { type: string }
+        created: { type: number }
+        updated: { type: number, x-new: true }
+        status: { $ref: "#/components/schemas/ProjectStatus" }
+        ready: { type: boolean, description: "False while the import job runs." }
+        original_name: { type: string }
+        size: { type: integer, description: "Bytes of the original upload." }
+        video: { oneOf: [{ $ref: "#/components/schemas/VideoInfo" }, { type: "null" }] }
+        source_lang: { type: string }
+        target_langs: { type: array, items: { type: string } }
+        consent: { type: boolean, description: "The user confirmed they may clone the speaker's voice." }
+        models:
+          type: object
+          description: The model chosen for each stage (`asr`, `translate`, `tts`, `separate`, `lipsync`).
+          additionalProperties: { type: string }
+        options: { $ref: "#/components/schemas/Options" }
+        speakers:
+          type: object
+          additionalProperties: { $ref: "#/components/schemas/Speaker" }
+        segments: { type: array, items: { $ref: "#/components/schemas/Segment" } }
+        unscripted:
+          type: array
+          description: Stretches of speech that no line covers.
+          items: { $ref: "#/components/schemas/SpeechSpan" }
+        renders:
+          type: array
+          description: The versions (the interface calls them versions), newest first.
+          items: { $ref: "#/components/schemas/Version" }
+        active_jobs:
+          type: array
+          items: { $ref: "#/components/schemas/Job" }
+
+    ProjectPatch:
+      type: object
+      properties:
+        name: { type: string }
+        source_lang: { type: string }
+        target_langs: { type: array, items: { type: string } }
+        models:
+          type: object
+          additionalProperties: { type: string }
+        options: { $ref: "#/components/schemas/Options" }
+        consent: { type: boolean }
+
+    TimingMode:
+      type: string
+      x-new: true
+      description: |
+        `preserve_original` (default): align dubbed speech with the original timing as closely as possible.
+        `natural_speech`: prioritise natural rhythm; duration may differ.
+        `fit_original_duration`: adjust speech duration to the original segment.
+        All modes: never silently cut off generated speech, avoid unnatural speed changes, and report a warning
+        (a fit status) when a target cannot be achieved. The engine maps each mode onto its pacing limits.
+      enum: [preserve_original, natural_speech, fit_original_duration]
+
+    Options:
+      type: object
+      description: Timing and voice options. The numeric limits are existing engine settings.
+      properties:
+        timing_mode: { $ref: "#/components/schemas/TimingMode" }
+        max_speed: { type: number, minimum: 1.0, maximum: 2.0, default: 1.3 }
+        max_slow: { type: number, minimum: 0.5, maximum: 1.0, default: 0.85 }
+        allow_borrow: { type: boolean, default: true }
+        takes: { type: integer, minimum: 1, maximum: 5, default: 1, description: "Voice attempts per line." }
+        clone: { type: boolean, default: true }
+        av_offset_ms: { type: number, minimum: -400, maximum: 400, default: 0 }
+        verify_words: { type: boolean, default: true }
+
+    Speaker:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        ref: { type: string, description: "Path of the voice sample under /media." }
+        ref_text: { type: string }
+
+    Segment:
+      type: object
+      required: [start, end]
+      properties:
+        id: { type: string, description: "Empty for a new line; the engine assigns it." }
+        start: { type: number, minimum: 0 }
+        end: { type: number, exclusiveMinimum: 0 }
+        source: { type: string }
+        speaker: { type: string, pattern: "^S[1-9][0-9]?$", default: S1 }
+        selected: { type: boolean, default: true }
+        pace: { type: [number, "null"], minimum: 0.5, maximum: 2.0 }
+        text:
+          type: object
+          description: The translation per target language code.
+          additionalProperties: { type: string }
+
+    SpeechSpan:
+      type: object
+      required: [start, end]
+      properties:
+        start: { type: number }
+        end: { type: number }
+
+    FitStatus:
+      type: string
+      description: How a spoken line fitted its time. `clipped` means speech had to be cut off; it must always be shown as a warning.
+      enum: [exact, borrowed, short, rushed, manual, clipped]
+
+    LineReport:
+      type: object
+      required: [id, status]
+      description: |
+        Per-line sync report in a version. The metric names (onset, end error, speed, word match) are the existing
+        engine's `report.json` fields and are passed through unchanged (`additionalProperties`); only the fields
+        below are guaranteed.
+      properties:
+        id: { type: string }
+        status: { $ref: "#/components/schemas/FitStatus" }
+        face_coverage: { type: [number, "null"], minimum: 0, maximum: 1 }
+      additionalProperties: true
+
+    Version:
+      type: object
+      required: [id, lang, created, models, video, subtitles, audio]
+      description: One generated dub for one target language. Immutable.
+      properties:
+        id: { $ref: "#/components/schemas/Id" }
+        lang: { type: string }
+        number:
+          type: integer
+          minimum: 1
+          x-new: true
+          description: Counts per language (Hindi v1, v2; Marathi v1). Never reused.
+        created: { type: number }
+        seconds: { type: number, description: "How long the render took." }
+        models:
+          type: object
+          description: The model each stage used.
+          additionalProperties: { type: string }
+        voice:
+          x-new: true
+          type: object
+          description: The voice used per speaker (a standard voice or a cloned reference).
+          additionalProperties:
+            type: object
+            properties:
+              mode: { type: string, enum: [standard, cloned] }
+              reference: { type: [string, "null"] }
+        settings:
+          x-new: true
+          description: Snapshot of the options (including the timing mode) used.
+          $ref: "#/components/schemas/Options"
+        lines: { type: array, items: { $ref: "#/components/schemas/LineReport" } }
+        unscripted:
+          oneOf:
+            - type: array
+              items: { $ref: "#/components/schemas/SpeechSpan" }
+            - type: "null"
+        video: { type: string, description: "Path under /media, e.g. renders/{id}/dubbed.mp4" }
+        subtitles: { type: string }
+        audio: { type: string }
+
+    JobKind:
+      type: string
+      enum: [ingest, transcribe, translate, preview, render, download]
+
+    JobState:
+      type: string
+      description: The engine's job state. The interface maps it to its overall status vocabulary.
+      enum: [queued, running, done, error, cancelled]
+
+    JobStageId:
+      type: string
+      x-new: true
+      description: |
+        The user-facing stage names. Today the engine reports a free-text `step`; this contract asks it to also report
+        `stage`. Mapping from today's steps: ingest job to `audio_extraction` (`uploading` while the upload is still
+        arriving); `transcribe` to `transcription`; `translate` to `translation`; `voice` to `voice_generation`;
+        `separate`, `mix`, `check` to `audio_synchronization`; `lipsync` to `lip_synchronization`; `export` to
+        `final_rendering`; a finished job to `completed`.
+      enum: [uploading, audio_extraction, transcription, translation, voice_generation, audio_synchronization, lip_synchronization, final_rendering, completed]
+
+    Job:
+      type: object
+      required: [id, kind, status, progress, message, created]
+      properties:
+        id: { $ref: "#/components/schemas/Id" }
+        kind: { $ref: "#/components/schemas/JobKind" }
+        project: { type: [string, "null"] }
+        meta: { type: object, additionalProperties: true, description: "For example `lang`, `model`." }
+        status: { $ref: "#/components/schemas/JobState" }
+        progress: { type: number, minimum: 0, maximum: 1 }
+        message: { type: string, description: "A plain sentence for the user, e.g. Voicing line 4 of 6." }
+        step: { type: string, description: "The engine's free-text step (existing)." }
+        stage:
+          x-new: true
+          oneOf: [{ $ref: "#/components/schemas/JobStageId" }, { type: "null" }]
+        stages:
+          x-new: true
+          type: array
+          description: The stages that apply to this job's project configuration, in order. Lip Synchronization is absent when lip sync is off.
+          items: { $ref: "#/components/schemas/JobStageId" }
+        error: { type: [string, "null"] }
+        result: { type: [object, "null"], additionalProperties: true }
+        created: { type: number }
+
+    Model:
+      type: object
+      required: [id, stage, label, license, commercial, available, installed]
+      properties:
+        id: { type: string }
+        stage: { type: string, enum: [asr, translate, tts, separate, lipsync] }
+        label: { type: string }
+        engine: { type: string }
+        license: { type: string }
+        commercial: { type: string, enum: [yes, no, check] }
+        note: { type: string }
+        repo: { type: string }
+        size_gb: { type: number }
+        languages: { type: [array, "null"], items: { type: string }, description: "Null means every language." }
+        clones_voice: { type: boolean }
+        needs_mlx: { type: boolean }
+        default: { type: boolean }
+        available: { type: boolean }
+        reason: { type: [string, "null"] }
+        installed: { type: boolean }
+
+    Catalog:
+      type: object
+      required: [stages, models, defaults, languages, options]
+      properties:
+        stages: { type: array, items: { type: string } }
+        models: { type: array, items: { $ref: "#/components/schemas/Model" } }
+        defaults: { type: object, additionalProperties: { type: string } }
+        languages: { type: object, additionalProperties: { type: string }, description: "Code to name." }
+        options: { $ref: "#/components/schemas/Options" }

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BrandMark } from "./BrandMark";
+import { MainNav } from "./MainNav";
 import { ThemeToggle } from "./ThemeToggle";
 import styles from "./AppShell.module.css";
 
@@ -21,6 +22,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               Dub<em>Crafty</em>
             </span>
           </Link>
+          <MainNav />
           <div className={styles.right}>
             <ThemeToggle />
           </div>

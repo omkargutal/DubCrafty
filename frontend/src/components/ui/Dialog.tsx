@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef } from "react";
 import { X } from "lucide-react";
+import { triggerForOverlay } from "@/lib/focus-return";
 import { Button } from "./Button";
 import { IconButton } from "./IconButton";
 import styles from "./overlays.module.css";
@@ -40,18 +41,31 @@ export function Dialog({
 }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const returnTo = useRef<HTMLElement | null>(null);
   const descId = useId();
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     if (open && !el.open) {
+      returnTo.current = triggerForOverlay();
       el.showModal();
       document.documentElement.style.overflow = "hidden";
       // React's autoFocus runs while the <dialog> is still closed and cannot focus; do it after showModal.
-      el.querySelector<HTMLElement>("[data-autofocus]")?.focus();
+      // Prefer an explicit target, then the first control in the body or footer; Close is the last resort.
+      const target =
+        el.querySelector<HTMLElement>("[data-autofocus]") ??
+        el.querySelector<HTMLElement>(
+          `[data-dialog-body] :is(${FOCUSABLE}), [data-dialog-footer] :is(${FOCUSABLE})`,
+        );
+      target?.focus();
     }
-    if (!open && el.open) el.close();
+    if (!open && el.open) {
+      el.close();
+      // Restore focus ourselves: the browser cannot when the opener never took focus (Safari clicks).
+      const target = returnTo.current;
+      queueMicrotask(() => target?.isConnected && target.focus());
+    }
     if (!open) document.documentElement.style.overflow = "";
     return () => {
       document.documentElement.style.overflow = "";
@@ -107,8 +121,16 @@ export function Dialog({
             </div>
             <IconButton label="Close" icon={<X size={18} />} onClick={onClose} size="sm" />
           </div>
-          {children && <div className={styles.body}>{children}</div>}
-          {footer && <div className={styles.footer}>{footer}</div>}
+          {children && (
+            <div className={styles.body} data-dialog-body>
+              {children}
+            </div>
+          )}
+          {footer && (
+            <div className={styles.footer} data-dialog-footer>
+              {footer}
+            </div>
+          )}
         </div>
       )}
     </dialog>

@@ -15,5 +15,13 @@ const OPTIONS: SegmentOption<ThemePreference>[] = [
 /** Theme is a radio group, not a toggle (Stage 06): three explicit choices, one selected. */
 export function ThemeToggle() {
   const preference = useSyncExternalStore(subscribe, readPreference, getServerPreference);
-  return <SegmentedControl label="Theme" options={OPTIONS} value={preference} onChange={writePreference} />;
+  return (
+    <SegmentedControl
+      label="Theme"
+      options={OPTIONS}
+      value={preference}
+      onChange={writePreference}
+      wrap={false}
+    />
+  );
 }

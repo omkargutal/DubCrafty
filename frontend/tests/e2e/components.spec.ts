@@ -143,6 +143,9 @@ test.describe("component behaviour in a real browser", () => {
 });
 
 test.describe("accessibility with overlays open", () => {
+  // Same Firefox axe crash as in foundation.spec.ts; Chromium and WebKit run these scans.
+  test.skip(({ browserName }) => browserName === "firefox", "axe crashes Firefox on this page");
+
   for (const theme of ["dark", "light"] as const) {
     test(`confirm dialog open in ${theme} theme has no violations`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: theme });

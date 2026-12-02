@@ -13,11 +13,22 @@ export default defineConfig({
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], channel } },
     { name: "phone", use: { ...devices["Pixel 7"], channel } },
+    // WebKit is the Safari engine: useful coverage, but not a replacement for real Safari on a Mac or iPhone.
+    { name: "firefox", use: { ...devices["Desktop Firefox"] } },
+    { name: "webkit", use: { ...devices["Desktop Safari"] } },
   ],
-  webServer: {
-    command: `NEXT_PUBLIC_SHOW_DEV_PAGES=1 npm run build && npm run start -- -p ${PORT}`,
-    url: `http://127.0.0.1:${PORT}`,
-    reuseExistingServer: !process.env.CI,
-    timeout: 240_000,
-  },
+  webServer: [
+    {
+      // The mock engine stands in for the backend. A very long tick keeps seeded jobs where they are, so tests are repeatable.
+      command: "MOCK_TICK_MS=3600000 npm run mock:api",
+      url: "http://127.0.0.1:8765/api/projects",
+      reuseExistingServer: !process.env.CI,
+    },
+    {
+      command: `NEXT_PUBLIC_SHOW_DEV_PAGES=1 npm run build && npm run start -- -p ${PORT}`,
+      url: `http://127.0.0.1:${PORT}`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 240_000,
+    },
+  ],
 });

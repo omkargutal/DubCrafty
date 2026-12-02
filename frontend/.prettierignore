@@ -6,3 +6,4 @@ playwright-report
 package-lock.json
 src/styles/tokens.css
 AGENTS.md
+src/lib/api/schema.d.ts

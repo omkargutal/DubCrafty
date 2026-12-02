@@ -23,16 +23,25 @@ export function SegmentedControl<T extends string>({
   value,
   onChange,
   size = "md",
+  wrap = true,
 }: {
   label: string;
   options: readonly SegmentOption<T>[];
   value: T;
   onChange: (value: T) => void;
   size?: "md" | "lg";
+  /** Let the segments wrap onto several lines (filters). Compact controls such as the theme switch should not. */
+  wrap?: boolean;
 }) {
   const name = useId();
   return (
-    <div role="radiogroup" aria-label={label} className={styles.segmented} data-size={size}>
+    <div
+      role="radiogroup"
+      aria-label={label}
+      className={styles.segmented}
+      data-size={size}
+      data-nowrap={wrap ? undefined : true}
+    >
       {options.map((option) => (
         <label
           key={option.value}

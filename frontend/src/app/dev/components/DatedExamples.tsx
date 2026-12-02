@@ -22,9 +22,10 @@ export function DatedExamples() {
             lastEdited: ago(2 * 60_000),
             languages: ["hi"],
             versionCount: 1,
-            nextStep: { label: "View progress", href: "#progress" },
           }}
           menuItems={menu}
+          nextStep={{ kind: "link", label: "View progress", href: "#progress" }}
+          progress={{ value: 0.62, message: "Mixing the soundtrack" }}
         />
         <VideoCard
           project={{
@@ -35,9 +36,9 @@ export function DatedExamples() {
             lastEdited: ago(26 * 3_600_000),
             languages: ["hi", "es", "fr", "de"],
             versionCount: 3,
-            nextStep: { label: "View result", href: "#result" },
           }}
           menuItems={menu}
+          nextStep={{ kind: "link", label: "View result", href: "#result" }}
         />
         <VideoCard
           project={{
@@ -48,9 +49,9 @@ export function DatedExamples() {
             lastEdited: ago(3 * 86_400_000),
             languages: [],
             versionCount: 0,
-            nextStep: { label: "Retry import", href: "#retry" },
           }}
           menuItems={[{ id: "delete", label: "Delete…", danger: true, onSelect: () => {} }]}
+          nextStep={{ kind: "action", label: "Retry import", onClick: () => {} }}
         />
       </div>
       <div className={styles.row}>
