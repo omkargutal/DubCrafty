@@ -28,6 +28,22 @@ test.describe("foundation shell", () => {
     await expect(page.getByRole("main")).toBeFocused();
   });
 
+  test("serves the DubCrafty favicon files so no stale icon from another project can show", async ({
+    page,
+    request,
+  }) => {
+    await page.goto("/");
+    const hrefs = await page
+      .locator('link[rel~="icon"], link[rel="apple-touch-icon"]')
+      .evaluateAll((els) => els.map((e) => (e as HTMLLinkElement).href));
+    expect(hrefs.length).toBeGreaterThan(0);
+    for (const url of [...hrefs, new URL("/favicon.ico", page.url()).href]) {
+      const response = await request.get(url);
+      expect(response.status(), url).toBe(200);
+      expect(response.headers()["content-type"], url).toMatch(/image\//);
+    }
+  });
+
   test("follows the system theme and remembers a manual choice across reloads", async ({ page }) => {
     await page.emulateMedia({ colorScheme: "light" });
     await page.goto("/");
