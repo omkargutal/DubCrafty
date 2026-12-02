@@ -29,6 +29,8 @@ Additions in this stage: opening a card goes to its **furthest reachable step** 
 
 ---
 
+> **Revision (2 Dec 2026):** timing options are now three choices (Preserve Original Timing by default, Natural Speech, Fit Original Duration) instead of the speed-up and attempts fields below; versions are per language (Hindi v1, Hindi v2); job stages and statuses use the names in `stage-10-handoff/README.md`. See that file for the full vocabulary.
+
 ## 2. Setup `/projects/[id]/setup`
 **Job:** say what to dub and in which languages. **Primary:** Continue to script.
 

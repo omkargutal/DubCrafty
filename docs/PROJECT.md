@@ -60,6 +60,7 @@ Rule: the only contract between frontend and backend is the HTTP API. No UI in b
 | Studio | Stepper shell; Setup = Languages, Voice, recipe, Advanced timing; Script = toolbar + sticky video/line tools + line cards + docked timeline; Result = player with Original/Dubbed toggle, downloads, versions, flagged lines, sync report. Nothing removed from existing functionality | Stage 07 |
 | Admin | `/admin/*`: monitoring, model registry (shared with the user Models page in viewer mode), per-model configuration and licence tabs, licences overview, jobs, users (phase 2). Non-commercial models disabled by default in hosted mode until a licence decision is recorded. Admins see account metadata only | Stage 08 |
 | Responsive | Phone <640 (bottom tab bar for steps, action bar above it, bottom sheets, tables to cards, timeline as a separate view), tablet 640-1023 (timeline toggle), desktop >=1024 (docked timeline). Skeleton loading, illustration-free empty states, errors that say what happened/what is safe/what next, toasts for finished background work | Stage 09 |
+| Vocabulary | **Projects** (not Videos); **Last edited** as relative time; a version belongs to one language, many per language, never overwritten; timing = Preserve Original Timing (default) / Natural Speech / Fit Original Duration; fixed job stages and statuses, applicable stages only | 2 Dec 2026 decision; code in `frontend/src/lib/domain` |
 | Process | Per design stage: requirements, references, wireframes, layout review, hi-fi, interactions, responsive, approval. Build one milestone at a time, approval after each; finish remaining designs before M1 | 2 Dec 2026 decision |
 | Priority | Design system, Studio (highest), dashboard, landing, admin, validation; build follows the same order | 2 Dec 2026 decision |
 | Dashboard / Projects | `/` Dashboard (stats, activity, quick actions); `/projects` My Projects (library + bulk management). Docs on the public website at `/docs`. System configuration at `/admin/configuration`; user processing defaults under `/account` | Stage 11 (wireframes, pending approval) |
@@ -108,7 +109,7 @@ Spec: [stage-09-responsive/README.md](stage-09-responsive/README.md); prototype:
 Mark and colours are in [stage-02-brand/](stage-02-brand/README.md); open [brand-board.html](stage-02-brand/brand-board.html) to see them.
 
 ## 7. Open questions (carried forward)
-00000. **Handoff inputs (Stage 10):** library name, last-edited field, version-language, timing fields, job stage names; plus stack and checklist approval.
+(Handoff inputs A-E decided 2 Dec 2026; see stage-10-handoff/README.md section 2.)
 0000. **Responsive decisions (Stage 09):** phone editing scope, bottom tab bar, sticky download bar, toast position, skeleton thresholds, admin on phones.
 000. **Admin decisions (Stage 08):** admin privacy (metadata only), non-commercial models disabled by default when hosted, shared registry for users and admins, roles (Admin/Member vs Viewer), plugins that run commands disabled when hosted, backend additions accepted as requirements.
 00. **Dashboard decisions (Stage 06):** Projects vs Videos naming; "recent" = last edited (needs a timestamp field); keep summary numbers; auto-open Setup after import; phase 1 account scope; sign-in/sign-up screens still undesigned.

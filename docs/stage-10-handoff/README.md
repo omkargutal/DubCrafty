@@ -21,15 +21,21 @@ What validation found and changed in this stage:
 | Mocks use native `<select>`, hand-drawn icons, inline styles, and duplicate component CSS | Mock shortcuts, not design decisions | Listed in the audit; implementation must follow Stage 04 rules, not the mocks |
 | Automated axe-core scan | Not run | The tool was blocked (it needs a script download); replaced by first-party DOM checks. **Re-run axe in the build** (checklist gate) |
 
-## 2. Inputs needed before coding starts (phase 1)
-Defaults I assumed are shown; say "agreed" or change them.
-| # | Question | Default assumed | Why it matters |
-|---|---|---|---|
-| 1 | Library name: **Projects** or Videos | Projects | Nav, routes, copy |
-| 2 | Does the backend store a **last-edited** time per project? If not, may we add it? | Add it | Sorting "Recent" (Stage 06) |
-| 3 | Is one version tied to **one language**? | Yes | Result tabs and version list (Stage 07) |
-| 4 | Exact **timing options** the backend accepts (speed-up limit, voice attempts, lip delay?) | As in the model guide | Setup Timing options form |
-| 5 | **Job stage names** the backend reports during import, transcribe, dub | Unknown | Processing panel, job bar, stage timeline |
+## 2. Inputs for phase 1: decided (2 Dec 2026)
+| # | Topic | Decision |
+|---|---|---|
+| A | Library name | **Projects**, used throughout. "Videos" is never the nav or library name. A project holds the uploaded video, transcripts, translations, generated voices, language versions and exports |
+| B | Last edited | Field is **Last edited**, shown as relative time (Just now, 5 minutes ago, Yesterday, 3 days ago); exact date and time on hover or in secondary details |
+| C | Versions | Every version belongs to **one target language**. Several versions per language are allowed (Hindi v1, Hindi v2) and earlier versions are never overwritten. The original (source language) is shown separately. Numbers count **per language** (see note) |
+| D | Timing options | Three options: **Preserve Original Timing** (default), **Natural Speech**, **Fit Original Duration**. These replace the numeric speed-up and attempts fields in the Setup timing section |
+| E | Job stages | Uploading, Audio Extraction, Transcription, Translation, Voice Generation, Audio Synchronization, Lip Synchronization, Final Rendering, Completed. Statuses: Draft, Queued, Processing, Review Required, Completed, Failed, Cancelled. Only stages that apply to a project's configuration are shown (no pending Lip Synchronization when lip sync is off) |
+Implemented as typed constants and helpers in `frontend/src/lib/domain` (tested), so UI and docs cannot drift.
+
+**Notes to confirm (my interpretation):**
+1. *Numbering:* your example lists "Version 1 Hindi, Version 2 Marathi, Version 3 French" and also "Hindi v1 and Hindi v2". I use **per-language numbers** (Hindi v1, Hindi v2, Marathi v1), which fits both the second example and "no overwriting".
+2. *Review Required* means the job is paused waiting for the user (for example the script after Translation). Say if it should also mean "finished with lines to check".
+3. *Project chips* (Stage 06) now use the job statuses: Needs setup becomes Draft, Script ready becomes Review Required, Dubbing becomes Processing, Dubbed becomes Completed, Import failed becomes Failed. The "N lines to check" chip stays as a separate note.
+4. *Timing mapping:* how each of the three options maps to engine parameters still needs the backend; the numeric fields can return later under an Advanced section if you want them.
 
 ## 3. Final screen review
 Status: **Ready** = design complete for build; **Ready, gaps** = buildable but a listed piece is missing; **Needs input** = depends on a decision or data.
