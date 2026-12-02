@@ -24,6 +24,21 @@ test.describe("My projects", () => {
     await expect(page.getByRole("link", { name: /Product demo/ })).toHaveCount(0);
   });
 
+  test("search, status and sort survive a refresh and a bookmarked link", async ({ page }) => {
+    await open(page);
+    await page.getByRole("searchbox", { name: "Search projects" }).fill("cook");
+    await expect(page).toHaveURL(/[?&]q=cook/);
+    await page.reload();
+    await expect(page.getByRole("searchbox", { name: "Search projects" })).toHaveValue("cook");
+    await expect(page.getByRole("link", { name: /Cooking tutorial/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Product demo/ })).toHaveCount(0);
+
+    await page.goto("/projects?status=failed&sort=name");
+    await expect(page.getByRole("radio", { name: /Failed/ })).toBeChecked();
+    await expect(page.getByRole("combobox", { name: "Sort by" })).toHaveText(/Name/);
+    await expect(page.getByRole("link", { name: /Cooking tutorial/ })).toBeVisible();
+  });
+
   test("opens a project and shows versions per language", async ({ page }) => {
     await open(page);
     await page
@@ -122,6 +137,15 @@ test.describe("My projects accessibility", () => {
       await page.emulateMedia({ colorScheme: theme });
       await open(page);
       const scan = async (label: string) => {
+        // Scanning mid fade-in blends text with the backdrop and reports false contrast failures.
+        await page.evaluate(() =>
+          Promise.all(
+            document
+              .getAnimations()
+              .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+              .map((a) => a.finished.catch(() => {})),
+          ),
+        );
         const r = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
         expect(r.violations.map((v) => `${label} ${v.id}: ${v.help} (${v.nodes.length})`)).toEqual([]);
       };

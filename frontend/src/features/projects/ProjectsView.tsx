@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Search } from "lucide-react";
 import {
@@ -9,6 +10,7 @@ import {
   EmptyState,
   ErrorState,
   SegmentedControl,
+  Select,
   Skeleton,
   SkeletonRegion,
   TextField,
@@ -24,7 +26,15 @@ import {
   retryImport,
   type ProjectSummary,
 } from "@/lib/api";
-import { JOB_STATUS_META, JOB_STATUSES, filterProjects, statusCounts, type StatusFilter } from "@/lib/domain";
+import {
+  JOB_STATUS_META,
+  JOB_STATUSES,
+  PROJECT_SORTS,
+  filterProjects,
+  statusCounts,
+  type ProjectSort,
+  type StatusFilter,
+} from "@/lib/domain";
 import { CreateProjectDialog } from "./CreateProjectDialog";
 import { ProjectCard } from "./ProjectCard";
 import { RenameDialog } from "./RenameDialog";
@@ -43,8 +53,26 @@ function failureMessage(error: unknown, action: string): string {
 export function ProjectsView() {
   const client = useQueryClient();
   const toast = useToast();
-  const [query, setQuery] = useState("");
-  const [status, setStatus] = useState<StatusFilter>("all");
+  // Search, status and sort live in the address (?q=&status=&sort=) so a filtered view survives a refresh
+  // and can be bookmarked. Unknown values in a hand-edited link fall back to the defaults.
+  const params = useSearchParams();
+  const [query, setQuery] = useState(params.get("q") ?? "");
+  const [status, setStatus] = useState<StatusFilter>(() => {
+    const s = params.get("status");
+    return s && (JOB_STATUSES as readonly string[]).includes(s) ? (s as StatusFilter) : "all";
+  });
+  const [sort, setSort] = useState<ProjectSort>(() => {
+    const s = params.get("sort");
+    return (PROJECT_SORTS as readonly string[]).includes(s ?? "") ? (s as ProjectSort) : "recent";
+  });
+  useEffect(() => {
+    const next = new URLSearchParams();
+    if (query.trim()) next.set("q", query);
+    if (status !== "all") next.set("status", status);
+    if (sort !== "recent") next.set("sort", sort);
+    const qs = next.toString();
+    window.history.replaceState(null, "", qs ? `?${qs}` : window.location.pathname);
+  }, [query, status, sort]);
   const [createOpen, setCreateOpen] = useState(false);
   const [createKey, setCreateKey] = useState(0); // a new key each time the dialog opens, so it starts clean
   const [renaming, setRenaming] = useState<ProjectSummary | null>(null);
@@ -94,7 +122,7 @@ export function ProjectsView() {
 
   const all = projects.data ?? [];
   const counts = statusCounts(all);
-  const visible = filterProjects(all, { query, status });
+  const visible = filterProjects(all, { query, status, sort });
   const filtered = query.trim() !== "" || status !== "all";
 
   const statusOptions: SegmentOption<StatusFilter>[] = [
@@ -187,6 +215,17 @@ export function ProjectsView() {
               />
             </div>
             <SegmentedControl label="Status" options={statusOptions} value={status} onChange={setStatus} />
+            <div className={styles.sort}>
+              <Select
+                label="Sort by"
+                options={[
+                  { value: "recent", label: "Recently edited" },
+                  { value: "name", label: "Name (A–Z)" },
+                ]}
+                value={sort}
+                onChange={(v) => setSort(v as ProjectSort)}
+              />
+            </div>
             {filtered && (
               <Button
                 variant="ghost"

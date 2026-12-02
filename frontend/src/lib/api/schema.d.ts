@@ -526,7 +526,11 @@ export interface components {
             end: number;
         };
         /**
-         * @description How a spoken line fitted its time. `clipped` means speech had to be cut off; it must always be shown as a warning.
+         * @description How a spoken line fitted its time. `clipped` means speech was cut off.
+         *     BACKEND REQUIREMENT (critical): the engine must never silently truncate generated speech. It must detect
+         *     clipping, try correction or regeneration, keep the complete audio if correction fails, flag the line `clipped`
+         *     with an explicit warning, and record the outcome in the job/processing history. The frontend always shows
+         *     `clipped` as a warning; the mock does not prove the backend does any of this.
          * @enum {string}
          */
         FitStatus: "exact" | "borrowed" | "short" | "rushed" | "manual" | "clipped";

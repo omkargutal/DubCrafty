@@ -24,3 +24,7 @@
 4. Tell the backend owner what changed, using the `x-status` / `x-new` markers.
 
 The frontend never invents behaviour that is not in this file.
+
+## Backend requirements that the mock does not prove
+
+Every `x-new` item is a requirement on the backend. The mock exists so the frontend can be built and tested; it is not evidence that the backend supports anything. Test results must be reported separately for the frontend against the mock and for the backend against this contract. Audio clipping (see `FitStatus`) is a critical requirement: speech must never be silently truncated.

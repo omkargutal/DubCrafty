@@ -79,6 +79,10 @@ describe("filterProjects and statusCounts", () => {
   it("searches names without regard to case or surrounding spaces", () => {
     expect(filterProjects(list, { query: "  PRO " }).map((x) => x.name)).toEqual(["Product demo"]);
     expect(filterProjects(list, { query: "zzz" })).toEqual([]);
+    const byName = filterProjects(list, { sort: "name" }).map((x) => x.name);
+    expect(byName).toEqual(
+      [...byName].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" })),
+    );
   });
 
   it("filters by overall status and combines with search", () => {

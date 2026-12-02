@@ -3,6 +3,17 @@ import AxeBuilder from "@axe-core/playwright";
 
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
 
+// Scanning mid fade-in blends text with the backdrop and reports false contrast failures.
+const settled = (page: Page) =>
+  page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => {})),
+    ),
+  );
+
 async function open(page: Page) {
   await page.goto("/dev/components");
   await expect(page.getByRole("heading", { level: 1, name: "Components" })).toBeVisible();
@@ -153,6 +164,7 @@ test.describe("accessibility with overlays open", () => {
       await page.getByRole("button", { name: "More actions for Product demo" }).first().click();
       await page.getByRole("menuitem", { name: "Delete…" }).click();
       await expect(page.getByRole("alertdialog")).toBeVisible();
+      await settled(page);
       const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
       expect(results.violations.map((v) => `${v.id}: ${v.help} (${v.nodes.length})`)).toEqual([]);
     });
@@ -162,6 +174,7 @@ test.describe("accessibility with overlays open", () => {
       await open(page);
       await page.getByRole("combobox", { name: "Listening model" }).click();
       await expect(page.getByRole("listbox")).toBeVisible();
+      await settled(page);
       const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
       expect(results.violations.map((v) => `${v.id}: ${v.help} (${v.nodes.length})`)).toEqual([]);
     });

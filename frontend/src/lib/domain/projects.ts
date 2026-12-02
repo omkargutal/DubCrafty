@@ -47,18 +47,28 @@ export function nextStepFor(p: Pick<ProjectLike, "id" | "status" | "renders" | "
 }
 
 export type StatusFilter = "all" | JobStatus;
+export type ProjectSort = "recent" | "name";
+export const PROJECT_SORTS: readonly ProjectSort[] = ["recent", "name"];
 
-/** Case-insensitive name search plus an overall-status filter, newest edit first. */
+/** Case-insensitive name search plus an overall-status filter, newest edit first unless sorted by name. */
 export function filterProjects<T extends Pick<ProjectLike, "name" | "status" | "updated">>(
   projects: readonly T[],
-  { query = "", status = "all" }: { query?: string; status?: StatusFilter } = {},
+  {
+    query = "",
+    status = "all",
+    sort = "recent",
+  }: { query?: string; status?: StatusFilter; sort?: ProjectSort } = {},
 ): T[] {
   const q = query.trim().toLowerCase();
   return projects
     .filter(
       (p) => (status === "all" || p.status === status) && (q === "" || p.name.toLowerCase().includes(q)),
     )
-    .sort((a, b) => b.updated - a.updated);
+    .sort((a, b) =>
+      sort === "name"
+        ? a.name.localeCompare(b.name, undefined, { sensitivity: "base" })
+        : b.updated - a.updated,
+    );
 }
 
 /** Counts per status for the filter chips; zero-count statuses are included so chips stay stable. */

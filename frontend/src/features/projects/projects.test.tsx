@@ -12,6 +12,7 @@ let params: Record<string, string> = {};
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push }),
   useParams: () => params,
+  useSearchParams: () => new URLSearchParams(window.location.search),
   usePathname: () => "/projects",
   notFound: () => {
     throw new Error("notFound");
@@ -42,6 +43,7 @@ function renderView(ui: React.ReactNode) {
 beforeEach(async () => {
   push.mockClear();
   params = {};
+  window.history.replaceState(null, "", "/projects");
   await startMock();
 });
 afterEach(async () => {
@@ -100,6 +102,27 @@ describe("My projects: listing", () => {
     await user.click(screen.getAllByRole("button", { name: "Clear filters" }).at(-1)!);
     expect(await screen.findByRole("link", { name: /Product demo/ })).toBeInTheDocument();
     expect(screen.getByText("7 projects")).toBeInTheDocument();
+  });
+
+  it("keeps search, status and sort in the address and restores them from a link", async () => {
+    const user = userEvent.setup();
+    const first = renderView(<ProjectsView />);
+    await screen.findByRole("link", { name: /Product demo/ });
+    await user.click(screen.getByRole("radio", { name: /Failed/ }));
+    expect(window.location.search).toBe("?status=failed");
+    await user.type(screen.getByRole("searchbox"), "cook");
+    expect(new URLSearchParams(window.location.search).get("q")).toBe("cook");
+    await user.clear(screen.getByRole("searchbox"));
+    await user.click(screen.getByRole("radio", { name: /All/ }));
+    expect(window.location.search).toBe("");
+    first.unmount();
+
+    // A bookmarked link opens already filtered; a bad value falls back to the default.
+    window.history.replaceState(null, "", "/projects?status=failed&sort=bogus");
+    renderView(<ProjectsView />);
+    expect(await screen.findByRole("link", { name: /Cooking tutorial/ })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Product demo/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: /Failed/ })).toBeChecked();
   });
 
   it("only offers status filters that have projects, with their counts", async () => {
