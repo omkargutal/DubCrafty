@@ -32,6 +32,7 @@ honest per-line sync report, clear data handling. ("Fully local/private" no long
 | 09 | Responsive & Interaction Design | Approved |
 | 10 | Design Validation & Development Handoff | Approved (to be updated after Stage 11) |
 | 11 | Dashboard, My Projects, Documentation & Configuration | In progress: wireframes delivered, awaiting layout review |
+| Build M1 | Foundation (`frontend/`): Next.js scaffold, tokens, theme, fonts, lint, CI, API client | Delivered, awaiting approval |
 
 ## 3. Repository layout
 ```
