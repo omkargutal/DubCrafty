@@ -3,7 +3,7 @@
 Living document. **Updated at the end of every stage**. For the stage-by-stage design work see
 [00-roadmap.md](00-roadmap.md); this page is the single place to understand the project as it stands now.
 
-_Last updated: 2 Dec 2026, after Stage 06 delivery._
+_Last updated: 2 Dec 2026, after Stage 10 delivery._
 
 ## 1. What DubCrafty is
 Video dubbing with lip sync, built on open-source models. A video is transcribed, translated, voiced (optionally cloning the speaker's voice)
@@ -26,8 +26,11 @@ honest per-line sync report, clear data handling. ("Fully local/private" no long
 | 03 | Information Architecture | Approved |
 | 04 | Design System | Approved |
 | 05 | Landing Page Design | Approved |
-| 06 | User Dashboard Design | Delivered, awaiting approval |
-| 07+ | Workflow wireframes (proposed), hi-fi, scaffold, components, screens, QA | Not started; plan to be revised for the hosted model |
+| 06 | User Dashboard Design | Approved |
+| 07 | Video Dubbing Studio Design | Approved |
+| 08 | Admin & Model Management Design | Approved |
+| 09 | Responsive & Interaction Design | Approved |
+| 10 | Design Validation & Development Handoff | Delivered, awaiting approval. Implementation starts only after approval |
 
 ## 3. Repository layout
 ```
@@ -52,6 +55,9 @@ Rule: the only contract between frontend and backend is the HTTP API. No UI in b
 | New pages | Models, Settings | Stage 03 |
 | Mobile | Review, download, light edits; timeline editing on larger screens | Stage 03 (assumed) |
 | Dashboard | Library renamed **Projects** (proposed); Continue card, processing panel, status-filter chips, grid/list; one New-project primary action; account at `/account` (replaces `/settings`) | Stage 06 |
+| Studio | Stepper shell; Setup = Languages, Voice, recipe, Advanced timing; Script = toolbar + sticky video/line tools + line cards + docked timeline; Result = player with Original/Dubbed toggle, downloads, versions, flagged lines, sync report. Nothing removed from existing functionality | Stage 07 |
+| Admin | `/admin/*`: monitoring, model registry (shared with the user Models page in viewer mode), per-model configuration and licence tabs, licences overview, jobs, users (phase 2). Non-commercial models disabled by default in hosted mode until a licence decision is recorded. Admins see account metadata only | Stage 08 |
+| Responsive | Phone <640 (bottom tab bar for steps, action bar above it, bottom sheets, tables to cards, timeline as a separate view), tablet 640-1023 (timeline toggle), desktop >=1024 (docked timeline). Skeleton loading, illustration-free empty states, errors that say what happened/what is safe/what next, toasts for finished background work | Stage 09 |
 | Tokens | Two layers (primitive, semantic), light + dark in `tokens.css`; dark default; 4 px spacing grid; radii 6/10/14/20 | Stage 04 |
 | Speakers | 6 validated colours + number badges | Stage 04 |
 | Status | Colour + shape icon + word, always; fit statuses mapped to chips | Stage 04 |
@@ -70,7 +76,7 @@ Stage 01 and 03 are **not being rewritten now**; the phase 2 revision happens wh
 **Deploy-ready rules while building locally:** frontend talks to the backend only over HTTP with the API base URL in config; no hard-coded local file paths in the API; model choices come from the catalog, not the UI; keep media behind the backend's storage layer.
 
 ## 5. Information architecture (summary)
-Routes: `/`, `/projects/[id]/setup`, `/projects/[id]/script/[lang]`, `/projects/[id]/result/[versionId]`, `/models`, `/settings`.
+Final routes: see [stage-10-handoff/README.md](stage-10-handoff/README.md#5-design-documentation) (`/`, `/projects/[id]/{setup,script,result}`, `/models`, `/account`, `/admin/*`).
 Project states: importing, ready, scripted, dubbing, dubbed. Versions are immutable. One model job at a time, jobs survive reload.
 Detail: [stage-03-information-architecture/](stage-03-information-architecture/README.md).
 
@@ -83,10 +89,22 @@ Separate static site (proposed `website/`). Sections: hero, introduction, how it
 ## 5d. Dashboard (summary)
 Route `/`: Projects dashboard (Continue card, In progress panel, summary numbers, search + filters, projects grid/list). Create project = pick or drop a file (+ optional name); languages are chosen in Setup. Status chips map to the Stage 03 state machine with a next-step button per state. Account area at `/account` (Preferences, Data and privacy, About in phase 1; Profile, Notifications, Danger zone in phase 2). Details: [stage-06-dashboard/](stage-06-dashboard/README.md), mock [dashboard.html](stage-06-dashboard/dashboard.html).
 
+## 5e. Studio (summary)
+The four workflow screens, redesigned with full feature parity. Spec: [stage-07-studio/README.md](stage-07-studio/README.md); mock: [studio.html](stage-07-studio/studio.html).
+
+## 5f. Admin (summary)
+Admin workspace spec: [stage-08-admin/README.md](stage-08-admin/README.md); mock [admin.html](stage-08-admin/admin.html). Needs new backend endpoints: job list and history, installed-models list, system metrics, declared model parameter schemas; accounts, roles and audit log in phase 2.
+
+## 5g. Responsive and interaction (summary)
+Spec: [stage-09-responsive/README.md](stage-09-responsive/README.md); prototype: [prototype.html](stage-09-responsive/prototype.html) (framed responsive app: [app.html](stage-09-responsive/app.html)).
+
 ## 6. Brand summary
 Mark and colours are in [stage-02-brand/](stage-02-brand/README.md); open [brand-board.html](stage-02-brand/brand-board.html) to see them.
 
 ## 7. Open questions (carried forward)
+00000. **Handoff inputs (Stage 10):** library name, last-edited field, version-language, timing fields, job stage names; plus stack and checklist approval.
+0000. **Responsive decisions (Stage 09):** phone editing scope, bottom tab bar, sticky download bar, toast position, skeleton thresholds, admin on phones.
+000. **Admin decisions (Stage 08):** admin privacy (metadata only), non-commercial models disabled by default when hosted, shared registry for users and admins, roles (Admin/Member vs Viewer), plugins that run commands disabled when hosted, backend additions accepted as requirements.
 00. **Dashboard decisions (Stage 06):** Projects vs Videos naming; "recent" = last edited (needs a timestamp field); keep summary numbers; auto-open Setup after import; phase 1 account scope; sign-in/sign-up screens still undesigned.
 0. **Hosted service decisions** (Stage 05): access model (sign-in, free/paid), open-source licence and repo URL, data policy (retention, training, region), whether non-commercial models (Wav2Lip, NLLB, OmniVoice) can be used in a hosted service, voice-cloning misuse policy, launch scope.
 1. ~~Local-only forever, or hosted someday?~~ Answered: hosted. (Stage 01 Q1)
@@ -116,6 +134,10 @@ Mark and colours are in [stage-02-brand/](stage-02-brand/README.md); open [brand
 | [stage-03-information-architecture/](stage-03-information-architecture/README.md) | Sitemap, navigation, page hierarchy, journeys, workflow |
 | [stage-04-design-system/](stage-04-design-system/README.md) | Tokens, type, spacing, buttons, inputs, dropdowns, modals, tables, cards, status, live component page |
 | [stage-05-landing-page/](stage-05-landing-page/README.md) | Landing page sections, claims policy, hosted implications, landing.html preview |
+| [stage-10-handoff/](stage-10-handoff/README.md) | Final review, audits, component specs, implementation checklist |
+| [stage-09-responsive/](stage-09-responsive/README.md) | Breakpoints, per-screen layouts, loading/empty/error/success states, interaction rules, interactive prototype |
+| [stage-08-admin/](stage-08-admin/README.md) | User management, model registry, configuration, licensing, jobs, system monitoring, admin.html mock |
+| [stage-07-studio/](stage-07-studio/README.md) | Videos, Setup, Script, Result specs, parity check, studio.html mock |
 | [stage-06-dashboard/](stage-06-dashboard/README.md) | Dashboard overview, create project, recent projects, processing status, search and filters, account, dashboard.html mock |
 
 History of changes lives in the git commit log, not in this file.

@@ -15,4 +15,4 @@ Rules
 - The only contract between them is the HTTP API (documented in Stage 03).
 - No code is written until Stages 01-05 are approved.
 
-Status: **Stages 01-05 approved. Stage 06 delivered, awaiting approval. Product direction changed to a hosted cloud service (see docs/PROJECT.md).** Start at [docs/PROJECT.md](docs/PROJECT.md); stage plan in [docs/00-roadmap.md](docs/00-roadmap.md).
+Status: **Stages 01-09 approved. Stage 10 delivered, awaiting approval. Product direction changed to a hosted cloud service (see docs/PROJECT.md).** Start at [docs/PROJECT.md](docs/PROJECT.md); stage plan in [docs/00-roadmap.md](docs/00-roadmap.md).

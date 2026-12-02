@@ -1,24 +1,28 @@
-# Design roadmap: 10 stages
+# Roadmap
 
-Each stage ends with a deliverable and an approval checkpoint. No coding before Stage 06.
+Each stage ends with a deliverable and an approval checkpoint. **No implementation until Stage 10 is approved.**
 
+## Design stages
 | # | Stage | Deliverable | Status |
 |---|---|---|---|
 | 01 | Product Discovery & UI Audit | Audit, functionality inventory, reference analysis, requirements, UI problems | Approved |
 | 02 | Brand Identity & Design Direction | Logo, colours, type, icons, components, moodboard | Approved |
 | 03 | Information Architecture | Sitemap, navigation, page hierarchy, user journeys, workflow navigation | Approved |
 | 04 | Design System | Colour, type, spacing tokens; buttons, inputs, dropdowns, modals, tables, cards, status | Approved |
-| 05 | Landing Page Design | Hero, introduction, how it works, features, languages and models, open source, footer (hosted product) | Approved |
-| 06 | User Dashboard Design | Overview, create project, recent projects, processing status, search and filters, profile and settings | **Done, awaiting approval** |
-| 07 | Project Scaffold | `frontend/` (Next.js) + `backend/` moved over, tokens wired | proposed |
-| 08 | Component Library | Built components, Storybook-style review page | proposed |
-| 09 | Screen Implementation | Four screens rebuilt, parity checked against inventory | proposed |
-| 10 | QA, Accessibility & Polish | Cross-device, a11y, performance, regression vs the original prototype | proposed |
+| 05 | Landing Page Design | Hero, introduction, how it works, features, languages and models, open source, footer | Approved |
+| 06 | User Dashboard Design | Overview, create project, recent projects, processing status, search and filters, profile and settings | Approved |
+| 07 | Video Dubbing Studio Design | Videos, Setup, Script, Result screens | Approved |
+| 08 | Admin & Model Management Design | User management, model registry, model configuration, model licensing, processing jobs, system monitoring | Approved |
+| 09 | Responsive & Interaction Design | Desktop, tablet, mobile layouts; loading, empty, error and success states; interactive prototypes | Approved |
+| 10 | Design Validation & Development Handoff | Final screen review, UI consistency audit, accessibility review, component specs, design documentation, approved implementation checklist | **Done, awaiting approval** |
 
-Stages 02-10 are my recommendation; reorder freely at the Stage 01 checkpoint.
+## Implementation (after Stage 10 approval; not scheduled)
+Scaffold (`frontend/` Next.js, API contract, folder structure), component library, screen implementation, QA and polish. Previously listed as Stages 08-10; moved behind the design stages.
 
-**Delivery path (2 Dec 2026):** build and test locally first, then deploy DubCrafty as a website running open-source models in the cloud. Local-only decisions in Stage 01-03 stay valid for phase 1; the hosted-service revision (accounts, queue, data policy) happens at deployment. See [stage-05-landing-page/08-hosted-implications.md](stage-05-landing-page/08-hosted-implications.md).
+## Delivery path
+Build and test locally first, then deploy as a website running open-source models in the cloud. Local-only decisions in Stages 01-03 stay valid for phase 1; the hosted-service revision (accounts, queue, data policy) happens at deployment. See [stage-05-landing-page/08-hosted-implications.md](stage-05-landing-page/08-hosted-implications.md).
 
-Note: wireframes (old Stage 05) are not in your Stage 05 brief; I propose Stage 06. The old Stage 03 items "folder structure" and "API contract" were not in your Stage 03 brief. I propose adding them to Stage 07 (scaffold), unless you want them earlier.
-
-Wireframes of Setup, Script and Result have no stage yet; proposed as Stage 07, shifting scaffold and later stages by one.
+## Notes on the new stages
+- **Stage 08** introduces admin roles, which only matter with accounts (phase 2). The **model registry, configuration, licensing and jobs** views are useful in phase 1 too (single local user as the admin). Stage 03 has no admin routes; Stage 08 will add them.
+- **Stage 09** overlaps with Stage 07, which already specified responsive behaviour per screen. Stage 09 consolidates it, adds the missing state designs and builds the interactive prototypes.
+- **Stage 10** is where the design is frozen. It will include a parity re-check against the Stage 01 must-keep list.

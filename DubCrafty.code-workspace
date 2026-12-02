@@ -1,0 +1,11 @@
+{
+  "folders": [
+    { "name": "frontend (Next.js)", "path": "frontend" },
+    { "name": "backend (API + pipeline)", "path": "backend" },
+    { "name": "docs", "path": "docs" }
+  ],
+  "settings": {
+    "files.exclude": { "**/__pycache__": true, "**/.next": true },
+    "search.exclude": { "**/node_modules": true, "**/.venv": true, "**/data": true, "**/weights": true }
+  }
+}
