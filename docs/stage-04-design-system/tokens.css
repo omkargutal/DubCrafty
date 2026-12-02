@@ -1,0 +1,96 @@
+/* DubCrafty design tokens. Source of truth for Stage 07 (copied into frontend/).
+   Two layers: primitives (raw values) and semantic tokens (what components use).
+   Components must use semantic tokens only. */
+
+:root {
+  /* ---------- Primitives ---------- */
+  --green-300: #52E0B8; --green-400: #2DD4A3; --green-700: #0B7A5C; --green-800: #096349;
+  --amber-400: #F5A524; --amber-800: #8A5300;
+  --red-300: #FF7B84;   --red-700: #B42332;
+  --blue-300: #6EA8FF;  --blue-700: #1F5FD1;
+
+  /* ---------- Typography ---------- */
+  --font-display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+  --font-ui: "Inter", "Noto Sans Devanagari", "Noto Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --fs-display: 3rem;   --lh-display: 3.25rem;
+  --fs-h1: 2rem;        --lh-h1: 2.375rem;
+  --fs-h2: 1.375rem;    --lh-h2: 1.75rem;
+  --fs-h3: 1.125rem;    --lh-h3: 1.5rem;
+  --fs-body: 1rem;      --lh-body: 1.5rem;
+  --fs-sm: 0.875rem;    --lh-sm: 1.25rem;
+  --fs-caption: 0.75rem;--lh-caption: 1rem;
+  --fs-mono: 0.8125rem; --lh-mono: 1.25rem;
+  --fs-script: 1.125rem;--lh-script: 1.75rem;   /* editable script lines */
+  --fs-script-indic: 1.25rem; --lh-script-indic: 2rem; /* Devanagari etc. */
+  --fw-regular: 400; --fw-medium: 500; --fw-semibold: 600; --fw-bold: 700;
+
+  /* ---------- Spacing: 4px grid ---------- */
+  --space-0: 0; --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px; --space-12: 48px;
+  --space-16: 64px; --space-20: 80px;
+
+  /* ---------- Size ---------- */
+  --control-sm: 32px; --control-md: 40px; --control-lg: 48px;
+  --touch-min: 44px;
+  --topbar-h: 56px;
+  --content-max: 1280px; --prose-max: 70ch;
+
+  /* ---------- Radius ---------- */
+  --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px; --radius-xl: 20px; --radius-pill: 999px;
+
+  /* ---------- Motion ---------- */
+  --dur-fast: 120ms; --dur-base: 200ms; --dur-slow: 320ms;
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+
+  /* ---------- Layers ---------- */
+  --z-base: 0; --z-sticky: 10; --z-dropdown: 30; --z-job: 40; --z-modal: 50; --z-toast: 60;
+
+  /* ---------- Focus ---------- */
+  --focus-width: 2px; --focus-offset: 2px;
+}
+
+/* ---------- Semantic colour: LIGHT ---------- */
+:root, :root[data-theme="light"] {
+  --bg: #F7F8FA; --surface: #FFFFFF; --raised: #EEF1F5; --overlay: #FFFFFF;
+  --scrim: rgba(16, 21, 28, .5);
+  --border: #DDE2EA; --border-control: #7A8699;
+  --text: #10151C; --text-muted: #566174; --text-placeholder: #667085; --text-disabled: #8A94A6;
+  --brand: #0B7A5C; --brand-hover: #096349; --on-brand: #FFFFFF; --brand-tint: rgba(11,122,92,.10);
+  --success: #0B7A5C; --warning: #8A5300; --danger: #B42332; --info: #1F5FD1;
+  --success-bg: #E5F4EE; --warning-bg: #FFF4E0; --danger-bg: #FBE9EB; --info-bg: #E8F0FD;
+  --danger-solid: #B42332; --on-danger-solid: #FFFFFF;
+  --focus-ring: #0B7A5C;
+  --playhead: #10151C; --selection: #8A5300;
+  --shadow-1: 0 1px 2px rgba(16,21,28,.08);
+  --shadow-2: 0 8px 24px rgba(16,21,28,.14);
+  /* speakers: 6 categorical colours, each >= 5.4:1 on surface */
+  --speaker-1: #1F5FD1; --speaker-2: #6B3FD4; --speaker-3: #B8296F;
+  --speaker-4: #B04A0E; --speaker-5: #7A6A00; --speaker-6: #0A6E85;
+}
+
+/* ---------- Semantic colour: DARK (default product theme) ---------- */
+:root[data-theme="dark"] {
+  --bg: #0B0E13; --surface: #121720; --raised: #1A212D; --overlay: #1A212D;
+  --scrim: rgba(0, 0, 0, .6);
+  --border: #263041; --border-control: #5B6A82;
+  --text: #EEF2F7; --text-muted: #9AA6B8; --text-placeholder: #7F8CA0; --text-disabled: #667388;
+  --brand: #2DD4A3; --brand-hover: #52E0B8; --on-brand: #04140E; --brand-tint: rgba(45,212,163,.12);
+  --success: #2DD4A3; --warning: #F5A524; --danger: #FF7B84; --info: #6EA8FF;
+  --success-bg: #0F2A24; --warning-bg: #2A2111; --danger-bg: #301A1E; --info-bg: #152238;
+  --danger-solid: #B42332; --on-danger-solid: #FFFFFF;
+  --focus-ring: #2DD4A3;
+  --playhead: #EEF2F7; --selection: #F5A524;
+  --shadow-1: none;
+  --shadow-2: 0 8px 24px rgba(0,0,0,.5);
+  --speaker-1: #6EA8FF; --speaker-2: #B79CFF; --speaker-3: #FF8FC7;
+  --speaker-4: #FF9F6B; --speaker-5: #E5D04F; --speaker-6: #4FD1E8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { color-scheme: dark; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 0ms; --dur-base: 0ms; --dur-slow: 0ms; }
+}

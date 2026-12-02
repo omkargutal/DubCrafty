@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DubCrafty dashboard mock</title>
+<link rel="icon" href="../stage-02-brand/assets/favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Devanagari:wght@400;500&display=swap">
+<link rel="stylesheet" href="../stage-04-design-system/tokens.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:var(--fs-body)/var(--lh-body) var(--font-ui)}
+h1,h2,h3{margin:0}h1,h2{font-family:var(--font-display);letter-spacing:-.02em}
+h1{font-size:clamp(1.75rem,5vw,2rem);line-height:1.2;font-weight:600}
+h2{font-size:var(--fs-h2);line-height:var(--lh-h2);font-weight:600}
+h3{font:600 var(--fs-h3)/var(--lh-h3) var(--font-ui)}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:var(--focus-width) solid var(--focus-ring);outline-offset:var(--focus-offset)}
+.muted{color:var(--text-muted)}.mono{font:var(--fs-mono)/var(--lh-mono) var(--font-mono);font-variant-numeric:tabular-nums}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.i.l{width:20px;height:20px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 var(--space-4)}
+@media(min-width:1024px){.wrap{padding:0 var(--space-8)}}
+/* review switcher (not part of product) */
+.review{background:var(--warning-bg);border-bottom:1px solid var(--warning);padding:8px var(--space-4);display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:var(--fs-sm)}
+.review b{color:var(--warning);margin-right:4px}
+.review button{height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--border-control);background:var(--surface);color:var(--text);font:500 13px var(--font-ui);cursor:pointer}
+.review button[aria-pressed=true]{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+/* top bar */
+.top{position:sticky;top:0;z-index:var(--z-sticky);background:var(--bg);border-bottom:1px solid var(--border)}
+.top .wrap{height:var(--topbar-h);display:flex;align-items:center;gap:var(--space-6)}
+.logo{display:flex;align-items:center;gap:8px;font:700 20px var(--font-display);letter-spacing:-.4px}.logo em{font-style:normal;color:var(--brand)}
+.nav{display:flex;gap:var(--space-1)}
+.nav a{padding:8px 12px;border-radius:var(--radius-md);font:500 var(--fs-sm) var(--font-ui);color:var(--text-muted)}
+.nav a[aria-current=page]{color:var(--text);background:var(--raised)}
+.right{margin-left:auto;display:flex;gap:var(--space-2);align-items:center}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--brand-tint);color:var(--brand);display:grid;place-items:center;font:600 13px var(--font-ui);border:1px solid var(--border)}
+.userbtn{display:flex;align-items:center;gap:8px;padding:4px 8px 4px 4px;border-radius:999px;background:none;border:1px solid transparent;color:var(--text);cursor:pointer;font:500 var(--fs-sm) var(--font-ui)}
+.userbtn:hover{background:var(--raised)}
+@media(max-width:640px){.userbtn span.n,.nav .hide{display:none}}
+/* buttons */
+.btn{white-space:nowrap;height:var(--control-md);padding:0 var(--space-4);border-radius:var(--radius-md);border:1px solid transparent;font:600 var(--fs-sm)/1 var(--font-ui);display:inline-flex;align-items:center;gap:var(--space-2);cursor:pointer;color:var(--text);background:none}
+.btn.sm{height:var(--control-sm);padding:0 var(--space-3)}
+.btn.p{background:var(--brand);color:var(--on-brand)}.btn.p:hover{background:var(--brand-hover)}
+.btn.s{background:var(--raised);border-color:var(--border-control)}
+.btn.g:hover{background:var(--raised)}
+.btn.ds{background:var(--danger-solid);color:#fff}
+.btn.d{border-color:var(--danger);color:var(--danger)}
+.btn.icon{width:var(--control-sm);padding:0;justify-content:center}
+.btn[aria-disabled=true]{opacity:.45;cursor:not-allowed}
+.chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font:500 12px var(--font-ui);letter-spacing:.02em;background:var(--raised);color:var(--text-muted);white-space:nowrap}
+.chip.ok{background:var(--success-bg);color:var(--success)}.chip.warn{background:var(--warning-bg);color:var(--warning)}.chip.err{background:var(--danger-bg);color:var(--danger)}.chip.info{background:var(--info-bg);color:var(--info)}.chip.work{background:var(--brand-tint);color:var(--brand)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:var(--space-5);box-shadow:var(--shadow-1)}
+.view{padding:var(--space-8) 0 var(--space-20)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:var(--space-4);flex-wrap:wrap;margin-bottom:var(--space-6)}
+.sec{margin-top:var(--space-8)}
+.sec>.row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:var(--space-3)}
+/* continue */
+.cont{display:grid;gap:var(--space-5);align-items:center}
+@media(min-width:700px){.cont{grid-template-columns:200px 1fr auto}}
+.thumb{aspect-ratio:16/9;border-radius:var(--radius-md);background:linear-gradient(135deg,var(--raised),var(--border));position:relative;display:grid;place-items:center;color:var(--text-muted)}
+.thumb .dur{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.7);color:#fff;border-radius:4px;padding:0 6px;font:500 11px var(--font-mono)}
+.meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+/* processing */
+.job{display:grid;grid-template-columns:auto 1fr auto;gap:var(--space-3) var(--space-4);align-items:center}
+.job .bar,.pbar{height:6px;border-radius:3px;background:var(--raised);overflow:hidden;margin-top:6px}.job .bar i,.pbar i{display:block;height:100%;background:var(--brand)}
+.job+.job{margin-top:var(--space-4);padding-top:var(--space-4);border-top:1px solid var(--border)}
+.bars{display:inline-flex;gap:2px;align-items:center;height:16px}.bars i{width:3px;background:var(--brand);border-radius:2px;animation:eq 1s ease-in-out infinite}.bars i:nth-child(2){animation-delay:.15s}.bars i:nth-child(3){animation-delay:.3s}
+@keyframes eq{0%,100%{height:4px}50%{height:16px}}
+@media(prefers-reduced-motion:reduce){.bars i{animation:none;height:10px}}
+/* stats */
+.stats{display:grid;gap:var(--space-3);grid-template-columns:repeat(3,1fr)}
+@media(max-width:640px){.stats{display:none}}
+.stat{text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:var(--space-4);cursor:pointer;color:var(--text);font:inherit}
+.stat:hover{background:var(--raised)}.stat b{display:block;font:600 1.75rem/1.2 var(--font-mono)}.stat span{font-size:var(--fs-sm);color:var(--text-muted)}
+/* toolbar */
+.tool{display:flex;gap:var(--space-3);flex-wrap:wrap;align-items:center}
+.search{position:relative;flex:1;min-width:220px}
+.search svg{position:absolute;left:12px;top:12px;color:var(--text-muted)}
+.field{width:100%;height:var(--control-md);padding:0 var(--space-3);border-radius:var(--radius-md);border:1px solid var(--border-control);background:var(--surface);color:var(--text);font:var(--fs-body) var(--font-ui)}
+.search .field{padding-left:38px}.field::placeholder{color:var(--text-placeholder)}
+.search kbd{position:absolute;right:10px;top:9px;font:500 11px var(--font-mono);border:1px solid var(--border-control);border-radius:5px;padding:1px 6px;color:var(--text-muted)}
+select.field{width:auto;min-width:150px;padding-right:var(--space-8)}
+.seg{display:inline-flex;background:var(--raised);border-radius:var(--radius-md);padding:3px;border:1px solid var(--border);flex-wrap:wrap}
+.seg button{border:0;background:none;color:var(--text-muted);font:500 13px var(--font-ui);height:32px;padding:0 12px;border-radius:8px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--text);box-shadow:var(--shadow-1)}
+.seg button small{font:500 11px var(--font-mono);color:var(--text-muted)}
+.filters-m{display:none}
+@media(max-width:640px){.filters-m{display:inline-flex}.hide-m{display:none}}
+.active{display:flex;gap:8px;flex-wrap:wrap;margin-top:var(--space-3);align-items:center;font-size:var(--fs-sm)}
+.count{margin:var(--space-4) 0 var(--space-3);font-size:var(--fs-sm);color:var(--text-muted)}
+/* grid */
+.grid{display:grid;gap:var(--space-4);grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.pc{display:flex;flex-direction:column;gap:var(--space-3);padding:var(--space-4);position:relative}
+.pc:hover{background:var(--raised)}
+.pc .top2{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.pc h3{font-size:1rem;line-height:1.4rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc .foot{margin-top:auto}.pc .foot .btn{width:100%;justify-content:center}
+.pc.fail{border-color:var(--danger)}
+/* empty + hero */
+.hero{border:1.5px dashed var(--border-control);border-radius:var(--radius-xl);padding:var(--space-12) var(--space-6);text-align:center;background:var(--surface)}
+.hero .ico{width:56px;height:56px;border-radius:16px;background:var(--brand-tint);color:var(--brand);display:grid;place-items:center;margin:0 auto var(--space-4)}
+.steps3{display:grid;gap:var(--space-4);grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:var(--space-8);text-align:left}
+.steps3 div{display:flex;gap:12px;font-size:var(--fs-sm);line-height:var(--lh-sm)}
+.steps3 b{width:28px;height:28px;border-radius:50%;background:var(--raised);display:grid;place-items:center;flex:none;font:600 13px var(--font-ui)}
+/* dialog */
+.scrim{background:var(--scrim);border-radius:var(--radius-lg);padding:var(--space-8) var(--space-4);display:flex;justify-content:center}
+.dialog{background:var(--overlay);border:1px solid var(--border);border-radius:var(--radius-lg);padding:var(--space-6);box-shadow:var(--shadow-2);max-width:520px;width:100%}
+.drop{border:1.5px dashed var(--border-control);border-radius:var(--radius-xl);padding:var(--space-6);text-align:center;margin:var(--space-4) 0;background:var(--surface)}
+.file{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-md);margin-bottom:var(--space-4);background:var(--surface)}
+label{display:block;font:500 var(--fs-sm)/var(--lh-sm) var(--font-ui);margin-bottom:6px}
+.help{font-size:var(--fs-caption);color:var(--text-muted);margin-top:4px}
+.foot2{display:flex;justify-content:flex-end;gap:12px;margin-top:var(--space-6);align-items:center;flex-wrap:wrap}
+/* account */
+.acct{display:grid;gap:var(--space-8)}
+@media(min-width:900px){.acct{grid-template-columns:220px 1fr}}
+.sub a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--radius-md);font-size:var(--fs-sm);font-weight:500;color:var(--text-muted)}
+.sub a[aria-current=true]{background:var(--raised);color:var(--text)}
+.sub .p2{margin-left:auto}
+.p2{font:500 11px var(--font-ui);border:1px dashed var(--border-control);border-radius:999px;padding:0 8px;height:20px;display:inline-flex;align-items:center;color:var(--text-muted);white-space:nowrap}
+.set{max-width:720px}.set>.card+.card{margin-top:var(--space-5)}
+.frow{display:grid;gap:var(--space-4);margin-top:var(--space-4)}
+.radio{display:flex;gap:8px;flex-wrap:wrap}
+.radio label{margin:0;border:1px solid var(--border-control);border-radius:var(--radius-md);padding:0 16px;height:40px;display:inline-flex;align-items:center;gap:8px;cursor:pointer;background:var(--surface)}
+.radio input:checked+span{font-weight:600}.radio label:has(input:checked){border-color:var(--brand);background:var(--brand-tint)}
+.danger{border-color:var(--danger)}
+.hidden{display:none!important}
+.note{font-size:var(--fs-caption);color:var(--text-muted);margin-top:var(--space-2)}
+</style>
+</head>
+<body>
+<div class="review" role="toolbar" aria-label="Mock state (review tool, not part of the product)">
+  <b>Mock state:</b>
+  <button type="button" data-v="overview" aria-pressed="true">Overview</button>
+  <button type="button" data-v="empty" aria-pressed="false">First visit</button>
+  <button type="button" data-v="create" aria-pressed="false">Create project</button>
+  <button type="button" data-v="nores" aria-pressed="false">No results</button>
+  <button type="button" data-v="account" aria-pressed="false">Account</button>
+  <button type="button" id="theme" aria-pressed="false" style="margin-left:auto">Theme</button>
+</div>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#" aria-label="DubCrafty home"><svg width="26" height="26" viewBox="0 0 64 64" fill="var(--brand)" aria-hidden="true"><rect x="8" y="8" width="7" height="48" rx="3.5"/><rect x="19.5" y="8" width="7" height="48" rx="3.5"/><rect x="31" y="10" width="7" height="44" rx="3.5"/><rect x="42.5" y="15" width="7" height="34" rx="3.5"/><rect x="54" y="23" width="7" height="18" rx="3.5"/></svg><span>Dub<em>Crafty</em></span></a>
+    <nav class="nav" aria-label="Main"><a href="#" aria-current="page" id="nav-p">Projects</a><a href="#">Models</a></nav>
+    <div class="right"><button class="userbtn" type="button" aria-label="Account menu, Gaurav" id="acctbtn"><span class="avatar" aria-hidden="true">G</span><span class="n">Gaurav</span><svg class="i" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button></div>
+  </div>
+</header>
+
+<main class="wrap">
+<!-- OVERVIEW -->
+<section class="view" id="v-overview" aria-labelledby="h1o">
+  <div class="head"><h1 id="h1o">Projects</h1><button class="btn p" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New project</button></div>
+
+  <div class="card cont">
+    <div class="thumb" aria-hidden="true"><svg class="i l" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7V5Z"/></svg><span class="dur">01:12</span></div>
+    <div><p class="muted" style="margin:0 0 4px;font-size:var(--fs-caption);letter-spacing:.06em;text-transform:uppercase">Continue</p><h2>Self intro, English</h2>
+      <div class="meta"><span class="chip">Script ready</span><span class="chip">Hindi</span><span class="chip">Marathi</span><span class="muted" style="font-size:var(--fs-sm)">Edited 2 hours ago</span></div></div>
+    <a class="btn s" href="#">Review script <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </div>
+
+  <div class="sec" aria-labelledby="hproc"><div class="row"><h2 id="hproc">In progress</h2><span class="muted mono">2 jobs</span></div>
+    <div class="card">
+      <div class="job"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>
+        <div><b><a href="#">Dubbing and lip sync · Product demo</a></b><div class="muted" style="font-size:var(--fs-sm)">Cloning voice · line 4 of 6 · Started 2 min ago</div><div class="pbar" role="progressbar" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100" aria-label="Dubbing progress"><i style="width:62%"></i></div></div>
+        <div style="display:flex;gap:8px;align-items:center"><span class="mono">62%</span><button class="btn g sm" type="button">Cancel</button></div></div>
+      <div class="job"><svg class="i l" viewBox="0 0 24 24" style="color:var(--danger)"><path d="M8 2h8l6 6v8l-6 6H8l-6-6V8l6-6ZM9 9l6 6M15 9l-6 6"/></svg>
+        <div role="alert"><b>Import failed · Cooking tutorial</b><div class="muted" style="font-size:var(--fs-sm)">We couldn’t read that video. Try another file or retry the import.</div></div>
+        <div style="display:flex;gap:8px"><button class="btn s sm" type="button">Retry import</button><button class="btn g sm" type="button">Dismiss</button></div></div>
+    </div>
+  </div>
+
+  <div class="sec stats" aria-label="Summary">
+    <button class="stat" type="button"><b>8</b><span>Projects</span></button>
+    <button class="stat" type="button"><b>5</b><span>Dubbed</span></button>
+    <button class="stat" type="button"><b>3</b><span>Lines to check</span></button>
+  </div>
+
+  <div class="sec">
+    <div class="tool" role="search">
+      <div class="search"><svg class="i l" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><label for="q" class="hide-label" style="position:absolute;left:-999px">Search projects</label><input class="field" id="q" placeholder="Search projects"><kbd>/</kbd></div>
+      <button class="btn s filters-m" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filters <span class="chip" style="height:20px">2</span></button>
+      <div class="seg hide-m" role="group" aria-label="Status"><button type="button" aria-pressed="true">All <small>8</small></button><button type="button" aria-pressed="false">In progress <small>2</small></button><button type="button" aria-pressed="false">Needs a look <small>2</small></button><button type="button" aria-pressed="false">Dubbed <small>5</small></button><button type="button" aria-pressed="false">Not started <small>1</small></button></div>
+    </div>
+    <div class="tool hide-m" style="margin-top:var(--space-3)">
+      <select class="field" aria-label="Language"><option>Any language</option><option>Hindi</option><option>Marathi</option></select>
+      <select class="field" aria-label="Sort"><option>Recently edited</option><option>Date created</option><option>Name A-Z</option><option>Duration</option></select>
+      <div class="seg" role="group" aria-label="View" style="margin-left:auto"><button type="button" aria-pressed="true"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Grid</button><button type="button" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>List</button></div>
+    </div>
+    <p class="count" aria-live="polite">8 projects</p>
+    <div class="grid" id="grid"></div>
+    <p style="text-align:center;margin-top:var(--space-6)"><button class="btn s" type="button">Load more</button></p>
+  </div>
+</section>
+
+<!-- FIRST VISIT -->
+<section class="view hidden" id="v-empty" aria-labelledby="h1e">
+  <div class="head"><h1 id="h1e">Projects</h1></div>
+  <div class="hero">
+    <div class="ico"><svg class="i" viewBox="0 0 24 24" style="width:28px;height:28px"><path d="M12 15V3M7 8l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></div>
+    <h2>Dub your first video</h2>
+    <p class="muted" style="max-width:46ch;margin:8px auto 20px">Add a video to get started. You can choose languages next.</p>
+    <button class="btn p" type="button" style="height:48px;padding:0 24px;font-size:1rem">Choose a video</button>
+    <p class="note">or drag it here · MP4, MOV, MKV, WebM · up to 2 GB · Stays on this computer</p>
+    <div class="steps3"><div><b>1</b><span><b style="all:unset;font-weight:600">Add video.</b> We prepare it for dubbing.</span></div><div><b>2</b><span><b style="all:unset;font-weight:600">Choose languages.</b> Defaults work; models are optional.</span></div><div><b>3</b><span><b style="all:unset;font-weight:600">Review and download.</b> Fix any line, compare, export.</span></div></div>
+  </div>
+</section>
+
+<!-- CREATE -->
+<section class="view hidden" id="v-create" aria-label="Create project">
+  <div class="head"><h1>Projects</h1><button class="btn p" type="button">New project</button></div>
+  <div class="scrim"><div class="dialog" role="dialog" aria-labelledby="dt">
+    <h3 id="dt">New project</h3>
+    <div class="drop"><svg class="i l" viewBox="0 0 24 24" style="color:var(--brand)"><path d="M12 15V3M7 8l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><div style="font-weight:600;margin-top:6px">Drag a video here or <u>choose a file</u></div><div class="help">MP4, MOV, MKV, WebM · up to 2 GB</div></div>
+    <div class="file"><svg class="i l" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m10 8 6 4-6 4V8Z"/></svg><div style="flex:1;min-width:0"><div style="font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">self-intro-english.mp4</div><div class="mono muted">84 MB · 01:12</div></div><button class="btn g sm" type="button">Remove</button></div>
+    <label for="pn">Project name <span class="muted" style="font-weight:400">(optional)</span></label><input class="field" id="pn" value="self-intro-english"><div class="help">You can rename it later.</div>
+    <p class="note" style="margin-top:var(--space-4)"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-3px"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z"/></svg> Stays on this computer.</p>
+    <div class="foot2"><button class="btn s" type="button">Cancel</button><button class="btn p" type="button">Add video</button></div>
+  </div></div>
+  <p class="note" style="margin-top:var(--space-4)">Also shown: a full-page drop overlay when a file is dragged onto the dashboard, and errors such as “That video is 3.1 GB. The limit is 2 GB. Try compressing it first.”</p>
+</section>
+
+<!-- NO RESULTS -->
+<section class="view hidden" id="v-nores" aria-labelledby="h1n">
+  <div class="head"><h1 id="h1n">Projects</h1><button class="btn p" type="button">New project</button></div>
+  <div class="tool" role="search"><div class="search"><svg class="i l" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input class="field" aria-label="Search projects" value="tutorial"></div>
+    <div class="seg" role="group" aria-label="Status"><button type="button" aria-pressed="false">All <small>8</small></button><button type="button" aria-pressed="false">In progress <small>2</small></button><button type="button" aria-pressed="false">Needs a look <small>2</small></button><button type="button" aria-pressed="true">Dubbed <small>5</small></button><button type="button" aria-pressed="false">Not started <small>1</small></button></div></div>
+  <div class="active"><span class="muted">Filters:</span><span class="chip">Status: Dubbed ✕</span><span class="chip">Hindi ✕</span><button class="btn g sm" type="button">Clear all</button></div>
+  <p class="count" aria-live="polite">0 projects</p>
+  <div class="card" style="text-align:center;padding:var(--space-12) var(--space-6)">
+    <svg width="40" height="40" viewBox="0 0 64 64" fill="var(--text-disabled)" aria-hidden="true"><rect x="8" y="8" width="7" height="48" rx="3.5"/><rect x="19.5" y="8" width="7" height="48" rx="3.5"/><rect x="31" y="10" width="7" height="44" rx="3.5"/><rect x="42.5" y="15" width="7" height="34" rx="3.5"/><rect x="54" y="23" width="7" height="18" rx="3.5"/></svg>
+    <h2 style="margin-top:12px">No projects match “tutorial”</h2><p class="muted" style="margin:6px 0 20px">Nothing is dubbed in Hindi with that name. Try removing a filter.</p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><button class="btn p" type="button">Clear filters</button><button class="btn s" type="button">New project</button></div></div>
+</section>
+
+<!-- ACCOUNT -->
+<section class="view hidden" id="v-account" aria-labelledby="h1a">
+  <div class="head"><h1 id="h1a">Profile and settings</h1></div>
+  <div class="acct">
+    <nav class="sub" aria-label="Settings sections"><a href="#" aria-current="false">Profile <span class="p2">P2</span></a><a href="#" aria-current="true">Preferences</a><a href="#" aria-current="false">Data and privacy</a><a href="#" aria-current="false">Notifications <span class="p2">P2</span></a><a href="#" aria-current="false">About</a></nav>
+    <div class="set">
+      <div class="card"><h2>Preferences</h2><p class="muted" style="margin:4px 0 0;font-size:var(--fs-sm)">Defaults apply to new projects. Existing projects don’t change.</p>
+        <div class="frow">
+          <div><label id="tl">Theme</label><div class="radio" role="radiogroup" aria-labelledby="tl"><label><input type="radio" name="t" class="sr" style="position:absolute;opacity:0"><span>System</span></label><label><input type="radio" name="t" checked style="position:absolute;opacity:0"><span>Dark</span></label><label><input type="radio" name="t" style="position:absolute;opacity:0"><span>Light</span></label></div></div>
+          <div><label for="sl">Default source language</label><select class="field" id="sl" style="width:100%"><option>English</option><option>Hindi</option></select></div>
+          <div><label>Default target languages</label><div class="meta" style="margin:0"><span class="chip">Hindi ✕</span><span class="chip">Marathi ✕</span><button class="btn g sm" type="button">+ Add language</button></div></div>
+          <div><label>Default model recipe</label><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--border);border-radius:var(--radius-md);padding:10px 12px;background:var(--bg)"><span class="mono muted" style="font-size:12px">Whisper turbo · Hy-MT2 · Chatterbox · Replace · Wav2Lip</span><button class="btn s sm" type="button">Change</button></div></div>
+          <div><label for="vw">Projects view</label><select class="field" id="vw" style="width:100%"><option>Grid</option><option>List</option></select></div>
+        </div>
+        <div class="foot2" style="justify-content:space-between"><span class="note" role="status">Saved</span><button class="btn p" type="button" aria-disabled="true">Save changes</button></div>
+        <p class="note">Save is disabled until something changes.</p>
+      </div>
+      <div class="card"><h2>Data and privacy</h2>
+        <p class="muted" style="margin:6px 0 0;font-size:var(--fs-sm)">Stays on this computer. Projects are stored in <span class="mono">~/DubCrafty/data</span>.</p>
+        <div class="foot2" style="justify-content:flex-start"><button class="btn d" type="button">Delete all projects…</button></div>
+        <p class="note"><span class="p2">P2</span> Storage used, retention policy, export my data, voice consent records.</p></div>
+      <div class="card danger"><h2>Delete account <span class="p2">P2</span></h2><p class="muted" style="margin:6px 0 0;font-size:var(--fs-sm)">Removes your account, projects, scripts and versions. You’ll type your email to confirm.</p><div class="foot2" style="justify-content:flex-start"><button class="btn d" type="button">Delete account…</button></div></div>
+      <p class="note">Avatar menu (top right): Profile and settings · Models · Theme · Help · Sign out (P2).</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+var r=document.documentElement;
+document.getElementById('theme').onclick=function(){r.dataset.theme=r.dataset.theme==='dark'?'light':'dark'};
+if(matchMedia('(prefers-color-scheme: light)').matches)r.dataset.theme='light';
+var views=['overview','empty','create','nores','account'];
+function show(v){views.forEach(function(x){document.getElementById('v-'+x).classList.toggle('hidden',x!==v)});
+ document.querySelectorAll('.review [data-v]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.v===v)});
+ var a=document.getElementById('nav-p');a.setAttribute('aria-current',v==='account'?'false':'page');}
+document.querySelectorAll('.review [data-v]').forEach(function(b){b.onclick=function(){show(b.dataset.v)}});
+document.getElementById('acctbtn').onclick=function(){show('account')};
+var chk='<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>',
+warn='<svg class="i" viewBox="0 0 24 24"><path d="m12 3 10 18H2L12 3ZM12 10v5M12 18h.01"/></svg>',
+x='<svg class="i" viewBox="0 0 24 24"><path d="M8 2h8l6 6v8l-6 6H8l-6-6V8l6-6ZM9 9l6 6M15 9l-6 6"/></svg>',
+info='<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
+bars='<span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>';
+var P=[ // sample data: made up for the mock
+['Product demo','04:20','Dubbing 62%','work',bars,['Hindi'],'Edited just now','View progress','1 version'],
+['Self intro, English','01:12','Script ready','',  '',['Hindi','Marathi'],'Edited 2 hours ago','Review script','—'],
+['Launch announcement','02:45','Dubbed','ok',chk,['Hindi','Spanish','French','+1'],'Edited yesterday','View result','3 versions'],
+['Cooking tutorial','10:05','Import failed','err',x,[],'Created yesterday','Retry import','—'],
+['Team update Q3','06:30','Dubbed · 3 lines to check','warn',warn,['German'],'Edited 3 days ago','View result','2 versions'],
+['Podcast clip 14','00:58','Needs setup','info',info,[],'Created 4 days ago','Continue setup','—'],
+['Customer story','03:10','Dubbed','ok',chk,['Marathi','Hindi'],'Edited last week','View result','1 version'],
+['Workshop intro','05:22','Dubbed','ok',chk,['Japanese'],'Edited last week','View result','2 versions']];
+document.getElementById('grid').innerHTML=P.map(function(p){var fail=p[3]==='err';
+return '<article class="card pc'+(fail?' fail':'')+'"><div class="thumb"><span class="dur">'+p[1]+'</span><svg class="i l" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7V5Z"/></svg></div>'+
+'<div class="top2"><div style="min-width:0"><h3 title="'+p[0]+'"><a href="#">'+p[0]+'</a></h3><div class="muted" style="font-size:var(--fs-caption)">'+p[6]+(p[8]!=='—'?' · '+p[8]:'')+'</div></div><button class="btn g icon" type="button" aria-label="More actions for '+p[0]+'"><svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button></div>'+
+'<div class="meta" style="margin:0"><span class="chip '+p[3]+'">'+p[4]+p[2]+'</span>'+p[5].map(function(l){return '<span class="chip">'+l+'</span>'}).join('')+'</div>'+
+'<div class="foot"><a class="btn s" href="#" tabindex="-1">'+p[7]+'</a></div></article>'}).join('');
+</script>
+</body>
+</html>

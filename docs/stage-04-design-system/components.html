@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DubCrafty design system</title>
+<link rel="icon" href="../stage-02-brand/assets/favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Devanagari:wght@400;500&display=swap">
+<link rel="stylesheet" href="tokens.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:var(--fs-body)/var(--lh-body) var(--font-ui)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 var(--space-4) var(--space-20)}
+header{display:flex;justify-content:space-between;align-items:center;padding:var(--space-5) 0}
+h1,h2,h3{font-family:var(--font-display);margin:0}
+h1{font-size:clamp(1.75rem,5vw,var(--fs-h1));line-height:var(--lh-h1)}
+h2{font-size:var(--fs-h2);line-height:var(--lh-h2);margin:var(--space-12) 0 var(--space-4)}
+h3{font:var(--fw-semibold) var(--fs-h3)/var(--lh-h3) var(--font-ui);margin:0 0 var(--space-2)}
+.muted{color:var(--text-muted)} .mono{font:var(--fs-mono)/var(--lh-mono) var(--font-mono);font-variant-numeric:tabular-nums}
+.grid{display:grid;gap:var(--space-4);grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:var(--space-5);box-shadow:var(--shadow-1)}
+.row{display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:center}
+.cap{font:var(--fw-medium) var(--fs-caption)/var(--lh-caption) var(--font-ui);letter-spacing:.02em;color:var(--text-muted)}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* Button */
+.btn{height:var(--control-md);padding:0 var(--space-4);border-radius:var(--radius-md);border:1px solid transparent;font:var(--fw-semibold) var(--fs-sm)/1 var(--font-ui);display:inline-flex;align-items:center;gap:var(--space-2);cursor:pointer;color:var(--text);background:none;transition:background var(--dur-fast),transform var(--dur-fast)}
+.btn:active{transform:scale(.98)}
+:focus-visible{outline:var(--focus-width) solid var(--focus-ring);outline-offset:var(--focus-offset)}
+.btn.sm{height:var(--control-sm);padding:0 var(--space-3)} .btn.lg{height:var(--control-lg);padding:0 var(--space-6)}
+.btn.p{background:var(--brand);color:var(--on-brand)} .btn.p:hover{background:var(--brand-hover)}
+.btn.s{background:var(--raised);border-color:var(--border-control)}
+.btn.g:hover{background:var(--raised)}
+.btn.d{border-color:var(--danger);color:var(--danger)}
+.btn.ds{background:var(--danger-solid);color:var(--on-danger-solid)}
+.btn[aria-disabled=true]{opacity:.45;cursor:not-allowed}
+.btn.icon{width:var(--control-md);padding:0;justify-content:center}
+.spin{display:inline-flex;gap:2px;align-items:center;height:14px}
+.spin i{width:3px;background:currentColor;border-radius:2px;animation:eq 1s ease-in-out infinite}
+.spin i:nth-child(2){animation-delay:.15s}.spin i:nth-child(3){animation-delay:.3s}
+@keyframes eq{0%,100%{height:4px}50%{height:14px}}
+@media (prefers-reduced-motion:reduce){.spin i{animation:none;height:9px}}
+/* Inputs */
+label{display:block;font:var(--fw-medium) var(--fs-sm)/var(--lh-sm) var(--font-ui);margin-bottom:6px}
+.field{width:100%;height:var(--control-md);padding:0 var(--space-3);border-radius:var(--radius-md);border:1px solid var(--border-control);background:var(--surface);color:var(--text);font:var(--fs-body) var(--font-ui)}
+.field::placeholder{color:var(--text-placeholder)}
+.field:hover{border-color:var(--text-muted)}
+.field[aria-invalid=true]{border-color:var(--danger)}
+.help{font-size:var(--fs-caption);line-height:var(--lh-caption);color:var(--text-muted);margin-top:var(--space-1)}
+.err{color:var(--danger);display:flex;gap:6px;align-items:center}
+.stack>*+*{margin-top:var(--space-4)}
+textarea.field{height:auto;padding:var(--space-3);font-size:var(--fs-script);line-height:var(--lh-script);resize:vertical}
+.switch{display:flex;align-items:center;gap:var(--space-3)}
+.switch button{width:44px;height:26px;border-radius:999px;border:1px solid var(--border-control);background:var(--raised);position:relative;cursor:pointer;padding:0}
+.switch button[aria-checked=true]{background:var(--brand);border-color:var(--brand)}
+.switch button::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--text);transition:transform var(--dur-fast)}
+.switch button[aria-checked=true]::after{transform:translateX(18px);background:var(--on-brand)}
+.drop{border:1.5px dashed var(--border-control);border-radius:var(--radius-xl);padding:var(--space-8);text-align:center;background:var(--surface)}
+/* Dropdown */
+.menu{background:var(--overlay);border:1px solid var(--border);border-radius:var(--radius-md);box-shadow:var(--shadow-2);padding:var(--space-1);margin-top:var(--space-1);max-width:320px}
+.opt{display:flex;align-items:center;gap:var(--space-3);min-height:var(--control-md);padding:var(--space-2) var(--space-3);border-radius:var(--radius-sm);cursor:pointer}
+.opt:hover,.opt.on{background:var(--raised)}
+.opt b{display:block;font-weight:var(--fw-medium);font-size:var(--fs-sm)}
+.opt small{color:var(--text-muted);font-size:var(--fs-caption)}
+.opt .tick{margin-left:auto;color:var(--brand)}
+.opt.danger{color:var(--danger)}
+/* Modal */
+.scrim{background:var(--scrim);border-radius:var(--radius-lg);padding:var(--space-8) var(--space-4);display:flex;justify-content:center}
+.dialog{background:var(--overlay);border:1px solid var(--border);border-radius:var(--radius-lg);padding:var(--space-6);box-shadow:var(--shadow-2);max-width:440px;width:100%}
+.dialog p{margin:var(--space-2) 0 var(--space-6);color:var(--text-muted);font-size:var(--fs-sm);line-height:var(--lh-sm)}
+.dialog .foot{display:flex;justify-content:flex-end;gap:var(--space-3)}
+/* chips */
+.chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:var(--radius-pill);font:var(--fw-medium) var(--fs-caption) var(--font-ui);letter-spacing:.02em;background:var(--raised);color:var(--text-muted)}
+.chip.ok{background:var(--success-bg);color:var(--success)}.chip.warn{background:var(--warning-bg);color:var(--warning)}
+.chip.err{background:var(--danger-bg);color:var(--danger)}.chip.info{background:var(--info-bg);color:var(--info)}
+.chip.work{background:var(--brand-tint);color:var(--brand)}
+.sp{display:inline-grid;place-items:center;min-width:26px;height:20px;border-radius:5px;font:var(--fw-semibold) 11px var(--font-mono);color:#04140E}
+.banner{display:flex;gap:var(--space-3);padding:var(--space-3) var(--space-4);border-radius:var(--radius-md);border-left:3px solid;font-size:var(--fs-sm);line-height:var(--lh-sm)}
+.banner.w{background:var(--warning-bg);border-color:var(--warning)}.banner.w svg{color:var(--warning)}
+.banner.e{background:var(--danger-bg);border-color:var(--danger)}.banner.e svg{color:var(--danger)}
+.bar{height:6px;border-radius:3px;background:var(--raised);overflow:hidden}.bar i{display:block;height:100%;width:62%;background:var(--brand)}
+/* Table */
+.tw{border:1px solid var(--border);border-radius:var(--radius-lg);overflow:auto;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:560px}
+caption{text-align:left;padding:var(--space-3) var(--space-4);font:var(--fw-semibold) var(--fs-sm) var(--font-ui)}
+th{font:var(--fw-medium) var(--fs-caption)/var(--lh-caption) var(--font-ui);letter-spacing:.02em;color:var(--text-muted);background:var(--raised);text-align:left;padding:var(--space-3) var(--space-4)}
+td{padding:0 var(--space-4);height:48px;border-top:1px solid var(--border);font-size:var(--fs-sm)}
+tr:hover td{background:var(--raised)}
+.num{text-align:right;font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+/* Cards */
+.vc .thumb{aspect-ratio:16/9;border-radius:var(--radius-md);background:linear-gradient(135deg,var(--raised),var(--border));margin-bottom:var(--space-3);display:grid;place-items:center;color:var(--text-muted)}
+.seg{border-left:4px solid var(--speaker-1)}
+.seg.sel{box-shadow:inset 0 0 0 1px var(--selection);background:var(--warning-bg)}
+.seg .src{color:var(--text-muted);font-size:var(--fs-sm)}
+.seg .tr{font-size:var(--fs-script);line-height:var(--lh-script);margin:var(--space-1) 0 var(--space-3)}
+.swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:var(--space-3)}
+.swatches div{border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden;font-size:11px;line-height:14px;background:var(--surface)}
+.swatches i{display:block;height:36px}.swatches span{display:block;padding:6px 8px}
+.scale div{display:flex;align-items:baseline;gap:var(--space-4);padding:var(--space-2) 0;border-bottom:1px solid var(--border)}
+.scale .cap{width:150px;flex:none}
+.space div{display:flex;align-items:center;gap:var(--space-3);margin:var(--space-1) 0}
+.space i{display:block;height:12px;background:var(--brand);border-radius:2px}
+@media (max-width:640px){td,th{padding-left:var(--space-3);padding-right:var(--space-3)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1>Design system</h1><div class="muted">Stage 04 · tokens from <span class="mono">tokens.css</span> · every component below uses semantic tokens only</div></div>
+  <button class="btn s" id="theme" type="button">Switch theme</button>
+</header>
+
+<h2>Colour tokens</h2>
+<div class="swatches" id="sw"></div>
+<p class="cap" style="margin-top:12px">Speakers 1-6</p>
+<div class="row" id="spk"></div>
+
+<h2>Typography scale</h2>
+<div class="card scale">
+  <div><span class="cap">display 48/52</span><span style="font:700 clamp(2rem,5vw,3rem)/1.1 var(--font-display);letter-spacing:-.02em">Dub it. Keep it yours.</span></div>
+  <div><span class="cap">h1 32/38</span><span style="font:600 var(--fs-h1)/1.2 var(--font-display)">Review your script</span></div>
+  <div><span class="cap">h2 22/28</span><span style="font:600 var(--fs-h2)/1.3 var(--font-display)">Lines to check</span></div>
+  <div><span class="cap">h3 18/24</span><span style="font:600 var(--fs-h3)/1.3 var(--font-ui)">Voice and consent</span></div>
+  <div><span class="cap">body 16/24</span><span>Spoken too fast. Shorten the text so it fits.</span></div>
+  <div><span class="cap">sm 14/20</span><span style="font-size:var(--fs-sm)">Used in dense lists and helper text.</span></div>
+  <div><span class="cap">caption 12/16</span><span class="cap" style="color:var(--text)">3 OF 6 LINES TO CHECK</span></div>
+  <div><span class="cap">mono 13/20</span><span class="mono">00:01:12.480 → 00:01:15.020</span></div>
+  <div><span class="cap">script 18/28</span><span style="font-size:var(--fs-script);line-height:var(--lh-script)">Your voice, in their language.</span></div>
+  <div><span class="cap">script-indic 20/32</span><span lang="hi" style="font-size:var(--fs-script-indic);line-height:var(--lh-script-indic)">आपकी आवाज़, आपकी भाषा में।</span></div>
+</div>
+
+<h2>Spacing</h2>
+<div class="card space" id="space"></div>
+
+<h2>Buttons</h2>
+<div class="card stack">
+  <div class="row">
+    <button class="btn p" type="button">Primary</button><button class="btn s" type="button">Secondary</button>
+    <button class="btn g" type="button">Ghost</button><button class="btn d" type="button">Danger</button>
+    <button class="btn ds" type="button">Delete video</button>
+    <button class="btn p" type="button" aria-disabled="true">Disabled</button>
+    <button class="btn p" type="button"><span class="spin" aria-hidden="true"><i></i><i></i><i></i></span>Dubbing</button>
+  </div>
+  <div class="row">
+    <button class="btn p sm" type="button">Small 32</button><button class="btn p" type="button">Medium 40</button><button class="btn p lg" type="button">Large 48</button>
+    <button class="btn s icon" type="button" aria-label="Download"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V3M7 10l5 5 5-5M4 19h16"/></svg></button>
+  </div>
+  <div class="help">A disabled primary always shows its reason nearby: "Select at least one line to dub."</div>
+</div>
+
+<h2>Inputs</h2>
+<div class="grid">
+  <div class="card stack">
+    <div><label for="n">Project name</label><input class="field" id="n" value="Self intro, English"><div class="help">Shown in the library.</div></div>
+    <div><label for="e">Project name (error)</label><input class="field" id="e" aria-invalid="true" aria-describedby="eh" value=""><div class="help err" id="eh"><svg class="i" viewBox="0 0 24 24"><path d="M8 2h8l6 6v8l-6 6H8l-6-6V8l6-6ZM9 9l6 6M15 9l-6 6"/></svg>Enter a name up to 80 characters.</div></div>
+    <div><label for="p">Placeholder</label><input class="field" id="p" placeholder="Search languages"></div>
+    <div class="switch"><button type="button" role="switch" aria-checked="true" aria-label="Use the speaker's own voice" id="sw1"></button><span>Use the speaker's own voice</span></div>
+  </div>
+  <div class="card stack">
+    <div><label for="t">Translation (script line)</label><textarea class="field" id="t" rows="3" lang="hi">मेरे चैनल में आपका स्वागत है।</textarea></div>
+    <div class="drop"><svg class="i" viewBox="0 0 24 24" style="width:32px;height:32px;color:var(--brand)"><path d="M12 15V3M7 8l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><div style="font-weight:600;margin-top:8px">Drop a video here</div><div class="help">MP4, MOV, MKV, WebM up to 2 GB · Stays on this computer</div></div>
+  </div>
+</div>
+
+<h2>Dropdowns</h2>
+<div class="grid">
+  <div class="card"><h3>Select (open)</h3><label>Voice model</label>
+    <button class="field" type="button" style="text-align:left;display:flex;align-items:center;justify-content:space-between" aria-expanded="true" aria-haspopup="listbox">Chatterbox Multilingual<svg class="i" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div class="menu" role="listbox" aria-label="Voice model">
+      <div class="opt on" role="option" aria-selected="true"><div><b>Natural voice</b><small class="mono">Chatterbox Multilingual</small></div><svg class="i tick" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></div>
+      <div class="opt" role="option"><div><b>Fast voice</b><small class="mono">Kokoro 82M</small></div></div>
+      <div class="opt" role="option"><div><b>Closest to speaker</b><small class="mono">XTTS v2 · non-commercial</small></div></div>
+    </div></div>
+  <div class="card"><h3>Menu (actions)</h3>
+    <div class="menu" role="menu">
+      <div class="opt" role="menuitem">Open</div><div class="opt" role="menuitem">Retry import</div>
+      <div style="height:1px;background:var(--border);margin:4px 0"></div>
+      <div class="opt danger" role="menuitem"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>Delete video…</div>
+    </div></div>
+</div>
+
+<h2>Modal (confirm dialog)</h2>
+<div class="scrim"><div class="dialog" role="alertdialog" aria-labelledby="dt" aria-describedby="dd">
+  <h3 id="dt">Delete “self-intro-english”?</h3>
+  <p id="dd">This removes the video, 2 scripts and 3 versions from this computer. This can’t be undone.</p>
+  <div class="foot"><button class="btn s" type="button">Cancel</button><button class="btn ds" type="button">Delete video</button></div>
+</div></div>
+
+<h2>Cards</h2>
+<div class="grid">
+  <div class="card vc"><div class="thumb" aria-hidden="true"><svg class="i" viewBox="0 0 24 24" style="width:28px;height:28px"><path d="m8 5 11 7-11 7V5Z"/></svg></div>
+    <div class="row" style="justify-content:space-between"><h3 style="margin:0">Self intro, English</h3><button class="btn g icon sm" type="button" aria-label="More actions" style="width:32px"><svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button></div>
+    <div class="muted mono" style="margin:4px 0 10px">01:12 · 2 versions</div>
+    <div class="row" style="gap:6px"><span class="chip ok"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Dubbed</span><span class="chip">Hindi</span><span class="chip">Marathi</span></div></div>
+  <div>
+    <div class="card seg sel stack" style="border-left-color:var(--speaker-1)">
+      <div class="row" style="justify-content:space-between"><span class="row" style="gap:8px"><span class="sp" style="background:var(--speaker-1)">S1</span><span class="mono muted">00:12.4 → 00:15.0</span></span>
+        <span class="chip warn"><svg class="i" viewBox="0 0 24 24"><path d="m12 3 10 18H2L12 3ZM12 10v5M12 18h.01"/></svg>A little long</span></div>
+      <div><div class="src">Welcome to my channel, today we talk about voices.</div><div class="tr" lang="hi">मेरे चैनल में आपका स्वागत है, आज हम आवाज़ों के बारे में बात करेंगे।</div>
+      <div class="row"><button class="btn s sm" type="button">Original</button><button class="btn s sm" type="button">Dubbed</button><button class="btn g sm" type="button">Try another take</button></div></div>
+    </div>
+    <p class="cap">Segment card, selected state</p>
+  </div>
+</div>
+
+<h2>Table</h2>
+<div class="tw" tabindex="0" role="region" aria-label="Sync report">
+<table><caption>Sync report, Hindi, version 2</caption>
+<thead><tr><th scope="col">Line</th><th scope="col" class="num">Onset</th><th scope="col" class="num">End error</th><th scope="col" class="num">Speed</th><th scope="col" class="num">Words</th><th scope="col">Fit</th></tr></thead>
+<tbody>
+<tr><td>1</td><td class="num">+0.03 s</td><td class="num">−0.12 s</td><td class="num">1.02×</td><td class="num">0.97</td><td><span class="chip ok"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Fits</span></td></tr>
+<tr><td>2</td><td class="num">+0.10 s</td><td class="num">+0.41 s</td><td class="num">1.18×</td><td class="num">0.91</td><td><span class="chip warn"><svg class="i" viewBox="0 0 24 24"><path d="m12 3 10 18H2L12 3ZM12 10v5M12 18h.01"/></svg>Borrowed time</span></td></tr>
+<tr><td>3</td><td class="num">+0.02 s</td><td class="num">+0.90 s</td><td class="num">1.42×</td><td class="num">0.84</td><td><span class="chip err"><svg class="i" viewBox="0 0 24 24"><path d="M8 2h8l6 6v8l-6 6H8l-6-6V8l6-6ZM9 9l6 6M15 9l-6 6"/></svg>Rushed</span></td></tr>
+</tbody></table></div>
+
+<h2>Status indicators</h2>
+<div class="card stack">
+  <div class="row">
+    <span class="chip ok"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Fits</span>
+    <span class="chip warn"><svg class="i" viewBox="0 0 24 24"><path d="m12 3 10 18H2L12 3ZM12 10v5M12 18h.01"/></svg>A little long</span>
+    <span class="chip err"><svg class="i" viewBox="0 0 24 24"><path d="M8 2h8l6 6v8l-6 6H8l-6-6V8l6-6ZM9 9l6 6M15 9l-6 6"/></svg>Rushed</span>
+    <span class="chip info"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>1.2 GB download</span>
+    <span class="chip work"><span class="spin" aria-hidden="true"><i></i><i></i><i></i></span>Dubbing</span>
+    <span class="chip">Hindi</span>
+    <span class="chip"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Locked</span>
+  </div>
+  <div class="banner w" role="status"><svg class="i" viewBox="0 0 24 24"><path d="m12 3 10 18H2L12 3ZM12 10v5M12 18h.01"/></svg><div><b>Dubbing in progress.</b> The script is read-only until it finishes.</div></div>
+  <div class="banner e" role="alert"><svg class="i" viewBox="0 0 24 24"><path d="M8 2h8l6 6v8l-6 6H8l-6-6V8l6-6ZM9 9l6 6M15 9l-6 6"/></svg><div><b>Import failed.</b> The video couldn’t be read. Try another file or retry the import.</div></div>
+  <div><div class="row" style="justify-content:space-between;margin-bottom:6px"><span style="font-size:var(--fs-sm);font-weight:500">Cloning voice · line 4 of 6</span><span class="mono">62%</span></div><div class="bar" role="progressbar" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100"><i></i></div></div>
+</div>
+</div>
+<script>
+var r=document.documentElement;
+document.getElementById('theme').onclick=function(){r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';paint()};
+if(matchMedia('(prefers-color-scheme: light)').matches)r.dataset.theme='light';
+var toks=['bg','surface','raised','overlay','border','border-control','text','text-muted','brand','brand-hover','success','warning','danger','info','success-bg','warning-bg','danger-bg','info-bg','selection'];
+function paint(){var cs=getComputedStyle(r);
+document.getElementById('sw').innerHTML=toks.map(function(t){var v=cs.getPropertyValue('--'+t).trim();return '<div><i style="background:var(--'+t+');border-bottom:1px solid var(--border)"></i><span><b>--'+t+'</b><br>'+v+'</span></div>'}).join('');
+document.getElementById('spk').innerHTML=[1,2,3,4,5,6].map(function(n){return '<span class="sp" style="background:var(--speaker-'+n+');height:26px;min-width:38px">S'+n+'</span>'}).join('');}
+paint();
+document.getElementById('space').innerHTML=[1,2,3,4,5,6,8,10,12,16,20].map(function(n){return '<div><span class="mono" style="width:90px">space-'+n+'</span><i style="width:calc(var(--space-'+n+'))"></i><span class="mono muted">'+getComputedStyle(r).getPropertyValue('--space-'+n).trim()+'</span></div>'}).join('');
+document.getElementById('sw1').onclick=function(){this.setAttribute('aria-checked',this.getAttribute('aria-checked')!=='true')};
+</script>
+</body>
+</html>

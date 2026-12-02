@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DubCrafty: dub videos with open-source AI</title>
+<meta name="description" content="Dub your videos into other languages with open-source AI. Edit every line, compare versions, and see which model does each step.">
+<link rel="icon" href="../stage-02-brand/assets/favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Devanagari:wght@400;500&display=swap">
+<link rel="stylesheet" href="../stage-04-design-system/tokens.css">
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--text);font:var(--fs-body)/var(--lh-body) var(--font-ui)}
+a{color:inherit}
+:focus-visible{outline:var(--focus-width) solid var(--focus-ring);outline-offset:var(--focus-offset)}
+.skip{position:absolute;left:-999px;top:8px;background:var(--brand);color:var(--on-brand);padding:8px 12px;border-radius:8px;z-index:99}.skip:focus{left:8px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 var(--space-4)}
+h1,h2,h3{margin:0}
+h1,h2{font-family:var(--font-display);letter-spacing:-.02em}
+h1{font-size:clamp(2.25rem,6vw,3rem);line-height:1.08;font-weight:700}
+h2{font-size:clamp(1.5rem,4vw,2rem);line-height:1.2;font-weight:600}
+h3{font:600 var(--fs-h3)/var(--lh-h3) var(--font-ui)}
+.lead{font-size:1.125rem;line-height:1.7rem;color:var(--text-muted);max-width:60ch}
+.muted{color:var(--text-muted)}.mono{font:var(--fs-mono)/var(--lh-mono) var(--font-mono)}
+section{padding:var(--space-12) 0}
+@media(min-width:1024px){section{padding:var(--space-16) 0}}
+.eyebrow{font:500 var(--fs-caption)/var(--lh-caption) var(--font-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--brand);margin-bottom:var(--space-3)}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.i.l{width:24px;height:24px}
+/* nav */
+nav.top{position:sticky;top:0;z-index:var(--z-sticky);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+nav.top .wrap{height:var(--topbar-h);display:flex;align-items:center;gap:var(--space-6)}
+.logo{display:flex;align-items:center;gap:8px;font:700 20px var(--font-display);letter-spacing:-.4px;text-decoration:none}.logo em{font-style:normal;color:var(--brand)}
+.links{display:none;gap:var(--space-5);margin-left:auto;font-size:var(--fs-sm);font-weight:500}
+.links a{text-decoration:none;color:var(--text-muted);padding:10px 0}.links a:hover{color:var(--text)}
+.nav-cta{margin-left:auto;display:flex;gap:var(--space-2);align-items:center}
+@media(min-width:900px){.links{display:flex}.nav-cta{margin-left:0}}
+/* buttons */
+.btn{white-space:nowrap;height:var(--control-md);padding:0 var(--space-4);border-radius:var(--radius-md);border:1px solid transparent;font:600 var(--fs-sm)/1 var(--font-ui);display:inline-flex;align-items:center;gap:var(--space-2);cursor:pointer;text-decoration:none;color:var(--text);background:none;transition:background var(--dur-fast)}
+.btn.lg{height:var(--control-lg);padding:0 var(--space-6);font-size:1rem}
+.btn.p{background:var(--brand);color:var(--on-brand)}.btn.p:hover{background:var(--brand-hover)}
+.btn.s{background:var(--raised);border-color:var(--border-control)}
+.btn.g:hover{background:var(--raised)}
+.btn.sm{height:var(--control-sm)}
+/* hero */
+.hero{padding-top:var(--space-12);position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;right:-10%;top:0;width:70%;height:100%;background:radial-gradient(closest-side,var(--brand-tint),transparent);pointer-events:none}
+.hero .grid{display:grid;gap:var(--space-10);align-items:center;position:relative}
+@media(min-width:1024px){.hero .grid{grid-template-columns:5fr 7fr}}
+.cta-row{display:flex;flex-wrap:wrap;gap:var(--space-3);margin:var(--space-6) 0 var(--space-3)}
+.note{font-size:var(--fs-sm);color:var(--text-muted)}
+.facts{display:grid;gap:var(--space-3);grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:var(--space-12);padding-top:var(--space-6);border-top:1px solid var(--border);position:relative}
+.facts div{display:flex;gap:10px;align-items:flex-start;font-size:var(--fs-sm);font-weight:500}.facts svg{color:var(--brand);margin-top:2px}
+/* mock */
+.mock{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xl);box-shadow:var(--shadow-2);overflow:hidden}
+.mock .bar{height:36px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px;padding:0 14px;background:var(--raised)}
+.mock .bar i{width:9px;height:9px;border-radius:50%;background:var(--border-control);opacity:.6}
+.mock .bar span{margin-left:auto;margin-right:auto;font-size:11px;color:var(--text-muted)}
+.mock .body{display:grid;gap:var(--space-4);padding:var(--space-4)}
+@media(min-width:640px){.mock .body{grid-template-columns:1fr 1.2fr}}
+.vid{aspect-ratio:16/10;border-radius:var(--radius-md);background:linear-gradient(135deg,var(--raised),var(--border));display:grid;place-items:center;color:var(--text-muted);position:relative}
+.vid small{position:absolute;left:8px;bottom:6px;font:500 11px var(--font-mono)}
+.seg{border:1px solid var(--border);border-left:4px solid var(--speaker-1);border-radius:var(--radius-md);padding:var(--space-3);background:var(--surface);font-size:var(--fs-sm)}
+.seg.sel{border-color:var(--selection);background:var(--warning-bg)}
+.seg .src{color:var(--text-muted);font-size:12px;margin:6px 0 2px}.seg .tr{font-size:1rem;line-height:1.6}
+.tl{grid-column:1/-1;border:1px solid var(--border);border-radius:var(--radius-md);padding:10px;display:flex;align-items:center;gap:3px;height:64px;background:var(--bg);position:relative}
+.tl i{flex:1;background:var(--text-muted);opacity:.55;border-radius:2px}
+.tl b{position:absolute;left:34%;width:22%;top:6px;bottom:6px;border:1.5px solid var(--selection);background:color-mix(in srgb,var(--selection) 18%,transparent);border-radius:6px}
+.tl u{position:absolute;left:42%;top:2px;bottom:2px;width:2px;background:var(--playhead)}
+.mockfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 var(--space-4) var(--space-4);flex-wrap:wrap}
+.tag{font:500 11px var(--font-ui);color:var(--text-muted);letter-spacing:.02em}
+.chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font:500 12px var(--font-ui);letter-spacing:.02em;background:var(--raised);color:var(--text-muted);white-space:nowrap}
+.chip.ok{background:var(--success-bg);color:var(--success)}.chip.warn{background:var(--warning-bg);color:var(--warning)}.chip.err{background:var(--danger-bg);color:var(--danger)}.chip.info{background:var(--info-bg);color:var(--info)}
+.confirm{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;border-radius:999px;border:1px dashed var(--warning);color:var(--warning);font:500 11px var(--font-ui);margin-left:6px;vertical-align:middle;white-space:nowrap}
+/* bands */
+.band{background:var(--surface);border-block:1px solid var(--border)}
+.cards{display:grid;gap:var(--space-4);grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.card{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:var(--space-5)}
+.band .card{background:var(--bg)}.card p{margin:var(--space-2) 0 0;color:var(--text-muted);font-size:var(--fs-sm);line-height:var(--lh-sm)}
+.ico{width:44px;height:44px;border-radius:12px;background:var(--brand-tint);color:var(--brand);display:grid;place-items:center;margin-bottom:var(--space-3)}
+.two{display:grid;gap:var(--space-8)}@media(min-width:900px){.two{grid-template-columns:1fr 1fr;align-items:start}}
+.sechead{margin-bottom:var(--space-8);max-width:62ch}.sechead p{margin:var(--space-3) 0 0}
+/* steps */
+.steps{display:grid;gap:var(--space-6);list-style:none;margin:0;padding:0;counter-reset:s}
+@media(min-width:900px){.steps{grid-template-columns:repeat(4,1fr)}}
+.steps li{position:relative;padding-left:48px}
+@media(min-width:900px){.steps li{padding:56px 0 0}}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:0;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:600 14px var(--font-ui);background:var(--brand);color:var(--on-brand)}
+@media(min-width:900px){.steps li:not(:last-child)::after{content:"";position:absolute;top:18px;left:44px;right:8px;height:1.5px;background:var(--border)}}
+.steps p{margin:var(--space-2) 0 0;color:var(--text-muted);font-size:var(--fs-sm);line-height:var(--lh-sm)}
+details{margin-top:var(--space-8);border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--surface)}
+summary{cursor:pointer;padding:var(--space-4);font-weight:600;font-size:var(--fs-sm)}
+details p{margin:0;padding:0 var(--space-4) var(--space-4);color:var(--text-muted);font-size:var(--fs-sm)}
+/* languages and models */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips .chip{height:32px;padding:0 14px;font-size:var(--fs-sm);background:var(--surface);border:1px solid var(--border);color:var(--text)}
+.tw{border:1px solid var(--border);border-radius:var(--radius-lg);overflow:auto;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:560px}
+caption{text-align:left;padding:12px 16px;font:600 var(--fs-sm) var(--font-ui)}
+th{font:500 var(--fs-caption)/var(--lh-caption) var(--font-ui);letter-spacing:.02em;color:var(--text-muted);background:var(--raised);text-align:left;padding:12px 16px}
+td{padding:10px 16px;border-top:1px solid var(--border);font-size:var(--fs-sm)}
+.banner{display:flex;gap:12px;padding:12px 16px;border-radius:var(--radius-md);border-left:3px solid var(--warning);background:var(--warning-bg);font-size:var(--fs-sm);line-height:var(--lh-sm);margin-top:var(--space-4)}
+.banner svg{color:var(--warning);margin-top:2px}.banner ul{margin:6px 0 0;padding-left:18px}
+.stack>*+*{margin-top:var(--space-6)}
+.code{background:var(--raised);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4)}
+.list{list-style:none;margin:0;padding:0}.list li{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--border);font-size:var(--fs-sm)}
+.list li:first-child{border:0}.list svg{color:var(--brand);margin-top:2px}
+/* CTA + footer */
+.cta{text-align:center}.cta .cta-row{justify-content:center}
+footer{background:var(--surface);border-top:1px solid var(--border);padding:var(--space-12) 0 var(--space-8)}
+.fgrid{display:grid;gap:var(--space-8);grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+footer h3{font:500 var(--fs-caption)/var(--lh-caption) var(--font-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);margin-bottom:var(--space-3)}
+footer ul{list-style:none;margin:0;padding:0}footer li a{display:inline-block;padding:7px 0;font-size:var(--fs-sm);color:var(--text);text-decoration:none}footer li a:hover{text-decoration:underline}
+.fbar{margin-top:var(--space-8);padding-top:var(--space-4);border-top:1px solid var(--border);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:var(--fs-sm);color:var(--text-muted)}
+.draft{background:var(--warning-bg);color:var(--warning);text-align:center;font-size:var(--fs-sm);padding:8px var(--space-4)}
+.eq i{animation:eq 1.2s ease-in-out 1}@keyframes eq{0%{transform:scaleY(.4)}50%{transform:scaleY(1.1)}100%{transform:scaleY(1)}}
+@media (prefers-reduced-motion:reduce){.eq i{animation:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="draft" role="note">Draft preview. Items marked <b>confirm</b> or TODO need your decision before launch. The hero visual is a mock.</div>
+
+<nav class="top" aria-label="Main">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="DubCrafty home"><svg width="26" height="26" viewBox="0 0 64 64" fill="var(--brand)" aria-hidden="true"><rect x="8" y="8" width="7" height="48" rx="3.5"/><rect x="19.5" y="8" width="7" height="48" rx="3.5"/><rect x="31" y="10" width="7" height="44" rx="3.5"/><rect x="42.5" y="15" width="7" height="34" rx="3.5"/><rect x="54" y="23" width="7" height="18" rx="3.5"/></svg><span>Dub<em>Crafty</em></span></a>
+    <div class="links"><a href="#how">How it works</a><a href="#features">Features</a><a href="#models">Languages and models</a><a href="#open">Open source</a></div>
+    <div class="nav-cta"><button class="btn g sm" id="theme" type="button" aria-label="Switch theme">Theme</button><a class="btn p sm" href="#start">Start dubbing</a></div>
+  </div>
+</nav>
+
+<main id="main">
+<section class="hero" id="top">
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <p class="eyebrow">Video dubbing with lip sync</p>
+        <h1>Dub your videos into other languages with open-source AI.</h1>
+        <p class="lead" style="margin-top:var(--space-4)">Upload a video, pick your languages, fix any line, and download a dubbed, lip-synced result. Every step runs on open models you can see and choose.</p>
+        <div class="cta-row"><a class="btn p lg" id="start" href="#start">Start dubbing <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn s lg" href="#how">See how it works</a></div>
+        <p class="note">Works in your browser · Open models, named and licensed · You choose the model for each step</p>
+      </div>
+      <div class="mock" role="img" aria-label="DubCrafty script screen with a Hindi translation, per-line status and a waveform timeline.">
+        <div class="bar"><i></i><i></i><i></i><span>DubCrafty · Script · Hindi</span></div>
+        <div class="body">
+          <div class="vid"><svg class="i l" viewBox="0 0 24 24" style="width:36px;height:36px"><path d="m8 5 11 7-11 7V5Z"/></svg><small>00:12.4</small></div>
+          <div style="display:grid;gap:10px">
+            <div class="seg"><div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap"><span class="mono muted">00:08.1 → 00:11.9</span><span class="chip ok"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Fits</span></div><div class="src">Hello and welcome back.</div><div class="tr" lang="hi">नमस्ते, वापसी पर स्वागत है।</div></div>
+            <div class="seg sel"><div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap"><span class="mono muted">00:12.4 → 00:15.0</span><span class="chip warn"><svg class="i" viewBox="0 0 24 24"><path d="m12 3 10 18H2L12 3ZM12 10v5M12 18h.01"/></svg>A little long</span></div><div class="src">Today we talk about voices.</div><div class="tr" lang="hi">आज हम आवाज़ों के बारे में बात करेंगे।</div></div>
+          </div>
+          <div class="tl eq" aria-hidden="true"><b></b><u></u></div>
+        </div>
+        <div class="mockfoot"><span class="tag">MOCK · replace with a real screenshot at Stage 09</span><span class="btn p sm" aria-hidden="true">Dub and lip sync</span></div>
+      </div>
+    </div>
+    <div class="facts" role="list">
+      <div role="listitem"><svg class="i l" viewBox="0 0 24 24"><path d="M12 3 3 7.5l9 4.5 9-4.5L12 3ZM3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5"/></svg>Open models, each one named</div>
+      <div role="listitem"><svg class="i l" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span>39 languages offered <span class="confirm">confirm hosted set</span></span></div>
+      <div role="listitem"><svg class="i l" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 15h4M15 15h2M7 11h2M13 11h4"/></svg>Edit every line</div>
+      <div role="listitem"><svg class="i l" viewBox="0 0 24 24"><path d="M5 8v8M9 5v14M13 9v6M3 21h18M3 3h18"/></svg>Every run saved as a version</div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="about" aria-labelledby="h-about">
+  <div class="wrap two">
+    <div><p class="eyebrow">Why DubCrafty</p><h2 id="h-about">Dubbing where you can see how it’s done.</h2>
+      <div class="stack" style="margin-top:var(--space-4)">
+        <p class="lead">Most dubbing services are a black box: you upload a video and get a result. DubCrafty builds each step from open-source models, and shows you which model did what, under which licence.</p>
+        <p class="lead">You stay in control of the outcome. Every line of the script is editable, every run is saved as a version you can compare, and a plain report tells you which lines fit the timing and which need work.</p>
+      </div></div>
+    <div class="stack" style="margin-top:0">
+      <div class="card"><div class="ico"><svg class="i l" viewBox="0 0 24 24"><path d="M12 3 3 7.5l9 4.5 9-4.5L12 3ZM3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5"/></svg></div><h3>Open models, in plain sight</h3><p>Each stage names its model and licence. Pick the one that suits your project.</p></div>
+      <div class="card"><div class="ico"><svg class="i l" viewBox="0 0 24 24"><path d="M21 4H14M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></svg></div><h3>Yours to control</h3><p>Edit every line, drag timings on the waveform, preview a single line.</p></div>
+      <div class="card"><div class="ico"><svg class="i l" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg></div><h3>Clear about your data <span class="confirm">confirm policy</span></h3><p>Your files are used to make your dub. What we keep, for how long, and how to delete it is written in plain language.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="how" aria-labelledby="h-how">
+  <div class="wrap">
+    <div class="sechead"><p class="eyebrow">How it works</p><h2 id="h-how">From video to dub in four steps.</h2></div>
+    <ol class="steps">
+      <li><h3>Add your video</h3><p>Upload an MP4, MOV, MKV or WebM. It is prepared in the cloud for dubbing. <span class="confirm">size limit</span></p></li>
+      <li><h3>Choose languages</h3><p>Pick the source and one or more target languages. Defaults work; models are optional.</p></li>
+      <li><h3>Review the script</h3><p>We transcribe and translate. Fix any line, adjust timing on the waveform, preview a line, then press Dub and lip sync.</p></li>
+      <li><h3>Compare and download</h3><p>Switch between original and dubbed, check flagged lines, and download the video, audio or subtitles.</p></li>
+    </ol>
+    <p class="note" style="margin-top:var(--space-6)">Voice cloning is optional and requires confirming you have the speaker’s permission.</p>
+    <details><summary>What happens in each step</summary><p>Transcribe (Whisper) → translate → synthesise a voice for each line → fit each line into its time window without running into the next → regenerate only the mouth frames inside dubbed lines → measure each line: onset, end error, speed, face coverage and word match.</p></details>
+  </div>
+</section>
+
+<section class="band" id="features" aria-labelledby="h-feat">
+  <div class="wrap">
+    <div class="sechead"><p class="eyebrow">Features</p><h2 id="h-feat">What you can do.</h2></div>
+    <div class="cards">
+      <div class="card"><div class="ico"><svg class="i l" viewBox="0 0 24 24"><path d="M12 3 3 7.5l9 4.5 9-4.5L12 3ZM3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5"/></svg></div><h3>Choose your models</h3><p>Pick the model for each step (listen, translate, voice, background audio, lip sync) and see its licence first.</p></div>
+      <div class="card"><div class="ico"><svg class="i l" viewBox="0 0 24 24"><path d="M3 10v4M7 6v12M11 3v18M15 8v8M19 11v2"/></svg></div><h3>Voice cloning with consent</h3><p>Dub in the speaker’s own voice. You must confirm permission first, and can add a reference voice per speaker.</p></div>
+      <div class="card"><div class="ico"><svg class="i l" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 15h4M15 15h2M7 11h2M13 11h4"/></svg></div><h3>Edit every line</h3><p>Change the translation, split or join lines, add lines for missed speech, preview a single line.</p></div>
+      <div class="card"><div class="ico"><svg class="i l" viewBox="0 0 24 24"><path d="M3 12h2M7 8v8M11 4v16M15 8v8M19 11v2M21 12h0"/></svg></div><h3>Waveform timeline</h3><p>Drag a line’s edges to set exactly when it starts and ends, with zoom and a playhead.</p></div>
+      <div class="card"><div class="ico"><svg class="i l" viewBox="0 0 24 24"><path d="M5 8v8M9 5v14M13 9v6M3 21h18M3 3h18"/></svg></div><h3>Versions and sync report</h3><p>Every run is kept. Compare models, and see onset, end error, speed, face coverage and word match for each line.</p></div>
+      <div class="card"><div class="ico"><svg class="i l" viewBox="0 0 24 24"><path d="M3 12c3-3 6-3 9-3s6 0 9 3c-3 3-6 3-9 3s-6 0-9-3Z"/><path d="M9 12h6"/></svg></div><h3>Lip sync</h3><p>Mouth movement is regenerated only in the lines you dub. Optional.</p></div>
+    </div>
+    <p class="note" style="margin-top:var(--space-4)">Download the dubbed video, the audio, or SRT subtitles.</p>
+    <div class="cta-row"><a class="btn p lg" href="#start">Start dubbing</a></div>
+  </div>
+</section>
+
+<section id="models" aria-labelledby="h-lang">
+  <div class="wrap stack">
+    <div class="sechead" style="margin-bottom:0"><p class="eyebrow">Languages and models</p><h2 id="h-lang">Up to 39 languages, depending on the model you pick. <span class="confirm">confirm hosted catalog</span></h2><p class="lead">What you get depends on the model: speech recognition, translation and voice each have their own coverage.</p></div>
+    <ul class="chips" id="langs" aria-label="Languages"></ul>
+    <div class="tw" role="region" tabindex="0" aria-label="Voice cloning coverage"><table><caption>Voice cloning coverage</caption><thead><tr><th scope="col">Voice model</th><th scope="col">Languages</th><th scope="col">Licence</th></tr></thead><tbody>
+      <tr><td>Chatterbox Multilingual</td><td>23, including Hindi</td><td><span class="chip ok"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>MIT</span></td></tr>
+      <tr><td>Qwen3-TTS</td><td>10, no Indian languages</td><td><span class="chip ok"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Apache-2.0</span></td></tr>
+      <tr><td>OmniVoice</td><td>600+, including Marathi</td><td><span class="chip err"><svg class="i" viewBox="0 0 24 24"><path d="M8 2h8l6 6v8l-6 6H8l-6-6V8l6-6ZM9 9l6 6M15 9l-6 6"/></svg>CC-BY-NC, non-commercial</span></td></tr>
+    </tbody></table></div>
+    <p class="note">Quality varies by language. In the project’s smoke tests (one short clip each) Hindi and German were clear and Marathi was understandable with some garbled words.</p>
+    <div style="margin-top:var(--space-10)"><h2>Open models you can see and swap.</h2></div>
+    <div class="tw" role="region" tabindex="0" aria-label="Models by stage"><table><caption>Models by stage (current catalog; hosted catalog to be decided)</caption><thead><tr><th scope="col">Stage</th><th scope="col">Models</th><th scope="col">Licence</th><th scope="col">Hosted service</th></tr></thead><tbody>
+      <tr><td>Listen</td><td>Whisper large-v3 turbo, medium, small</td><td>MIT</td><td><span class="chip ok"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Allowed</span></td></tr>
+      <tr><td>Translate</td><td>Hy-MT2 1.8B, M2M100</td><td>Apache-2.0, MIT</td><td><span class="chip ok"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Allowed</span></td></tr>
+      <tr><td>Translate</td><td>NLLB-200</td><td>CC-BY-NC</td><td><span class="chip err"><svg class="i" viewBox="0 0 24 24"><path d="M8 2h8l6 6v8l-6 6H8l-6-6V8l6-6ZM9 9l6 6M15 9l-6 6"/></svg>Non-commercial</span></td></tr>
+      <tr><td>Voice</td><td>Chatterbox, Qwen3-TTS</td><td>MIT, Apache-2.0</td><td><span class="chip ok"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Allowed</span></td></tr>
+      <tr><td>Original audio</td><td>Replace, Duck, Demucs</td><td>n/a, MIT</td><td><span class="chip warn"><svg class="i" viewBox="0 0 24 24"><path d="m12 3 10 18H2L12 3ZM12 10v5M12 18h.01"/></svg>Check</span></td></tr>
+      <tr><td>Lip sync</td><td>Wav2Lip, Wav2Lip + GAN</td><td>Research / non-commercial</td><td><span class="chip err"><svg class="i" viewBox="0 0 24 24"><path d="M8 2h8l6 6v8l-6 6H8l-6-6V8l6-6ZM9 9l6 6M15 9l-6 6"/></svg>Non-commercial</span></td></tr>
+    </tbody></table></div>
+    <div class="banner" role="note"><svg class="i l" viewBox="0 0 24 24"><path d="m12 3 10 18H2L12 3ZM12 10v5M12 18h.01"/></svg><div><b>Open does not always mean allowed in a hosted service.</b><ul><li>Some open models forbid commercial or hosted use. The hosted catalog will only offer models whose licence allows it, or say so plainly.</li><li>Models are added over time and listed here with their licence.</li><li>Want to add one? See Open source below.</li></ul></div></div>
+  </div>
+</section>
+
+<section class="band" id="open" aria-labelledby="h-open">
+  <div class="wrap two">
+    <div class="stack">
+      <div><p class="eyebrow">Open source</p><h2 id="h-open">Open code, open models. <span class="confirm">needs licence + repo</span></h2>
+      <p class="lead" style="margin-top:var(--space-4)">DubCrafty’s code is released under [LICENCE TODO]. It uses open models, each with its own licence, listed above. Read the code, run your own copy, add a model.</p></div>
+      <div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+        <div class="card"><h3>Source code</h3><p>Read, fork or report issues. GitHub link TODO.</p></div>
+        <div class="card"><h3>Model guide</h3><p>Sizes, licences and what was tested.</p></div>
+        <div class="card"><h3>Add a model</h3><p>Bring your own model through the catalog or a plugin. Docs TODO.</p></div>
+        <div class="card"><h3>Contribute</h3><p>Fix a bug, add a language or a model. TODO.</p></div>
+      </div>
+    </div>
+    <div class="card code" style="background:var(--surface)">
+      <h2 style="font-size:1.375rem">What happens to your files</h2>
+      <ul class="list" style="margin-top:var(--space-3)">
+        <li><svg class="i" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg><span>Your video, audio and scripts are used only to make your dub. <span class="confirm">confirm</span></span></li>
+        <li><svg class="i" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg><span>We don’t use your files to train models. <span class="confirm">confirm</span></span></li>
+        <li><svg class="i" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg><span>Files are kept for [N days] or until you delete them. Delete any project at any time. <span class="confirm">retention</span></span></li>
+        <li><svg class="i" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg><span>Voice cloning requires confirming you have the speaker’s permission, and we keep a record of it. <span class="confirm">confirm</span></span></li>
+      </ul>
+      <p class="note" style="margin-top:var(--space-4)"><a href="#">Read the privacy policy</a> (TODO)</p>
+    </div>
+  </div>
+</section>
+
+<section class="cta" aria-labelledby="h-cta">
+  <div class="wrap">
+    <h2 id="h-cta">Ready to dub your first video?</h2>
+    <p class="lead" style="margin:var(--space-3) auto 0">Upload a video, choose a language, and see the result.</p>
+    <div class="cta-row"><a class="btn p lg" href="#start">Start dubbing</a><a class="btn s lg" href="#how">See how it works</a></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div><a class="logo" href="#top"><svg width="24" height="24" viewBox="0 0 64 64" fill="var(--brand)" aria-hidden="true"><rect x="8" y="8" width="7" height="48" rx="3.5"/><rect x="19.5" y="8" width="7" height="48" rx="3.5"/><rect x="31" y="10" width="7" height="44" rx="3.5"/><rect x="42.5" y="15" width="7" height="34" rx="3.5"/><rect x="54" y="23" width="7" height="18" rx="3.5"/></svg><span>Dub<em>Crafty</em></span></a><p class="note" style="margin-top:12px;max-width:30ch">Video dubbing with lip sync, built on open-source models.</p></div>
+      <nav aria-label="Product"><h3>Product</h3><ul><li><a href="#how">How it works</a></li><li><a href="#features">Features</a></li><li><a href="#models">Languages and models</a></li><li><a href="#start">Start dubbing</a></li></ul></nav>
+      <nav aria-label="Open source"><h3>Open source</h3><ul><li><a href="#">GitHub (TODO)</a></li><li><a href="#">Model guide</a></li><li><a href="#">Plugins guide (TODO)</a></li><li><a href="#">Contributing (TODO)</a></li><li><a href="#">Licence (TODO)</a></li></ul></nav>
+      <nav aria-label="Trust"><h3>Trust</h3><ul><li><a href="#">Privacy policy (TODO)</a></li><li><a href="#">Terms (TODO)</a></li><li><a href="#models">Models and licences</a></li><li><a href="#">Report misuse (TODO)</a></li><li><a href="#">Contact (TODO)</a></li></ul></nav>
+    </div>
+    <div class="fbar"><span>© 2026 DubCrafty</span><span>Voice cloning requires the speaker’s permission. You are responsible for lawful use.</span></div>
+  </div>
+</footer>
+<script>
+var r=document.documentElement;
+if(matchMedia('(prefers-color-scheme: light)').matches)r.dataset.theme='light';
+document.getElementById('theme').onclick=function(){r.dataset.theme=r.dataset.theme==='dark'?'light':'dark'};
+var L="Arabic,Bengali,Chinese,Czech,Danish,Dutch,English,Filipino,Finnish,French,German,Greek,Gujarati,Hebrew,Hindi,Indonesian,Italian,Japanese,Kannada,Korean,Malay,Malayalam,Marathi,Norwegian,Persian,Polish,Portuguese,Punjabi,Russian,Spanish,Swahili,Swedish,Tamil,Telugu,Thai,Turkish,Ukrainian,Urdu,Vietnamese".split(",");
+document.getElementById('langs').innerHTML=L.map(function(l){return '<li><span class="chip">'+l+'</span></li>'}).join('');
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 64" role="img" aria-label="DubCrafty"><title>DubCrafty logo</title>
+<g>
+<rect x="8" y="8" width="7" height="48" rx="3.5" fill="#2DD4A3"/><rect x="19.5" y="8" width="7" height="48" rx="3.5" fill="#2DD4A3"/><rect x="31" y="10" width="7" height="44" rx="3.5" fill="#2DD4A3"/><rect x="42.5" y="15" width="7" height="34" rx="3.5" fill="#2DD4A3"/><rect x="54" y="23" width="7" height="18" rx="3.5" fill="#2DD4A3"/></g>
+<!-- Wordmark is live text so it stays editable. Outline it in Figma before final export. -->
+<text x="76" y="43" font-family="'Bricolage Grotesque','Inter',system-ui,sans-serif" font-size="34" font-weight="700" letter-spacing="-0.5" fill="#EEF2F7">Dub<tspan fill="#2DD4A3">Crafty</tspan></text></svg>
