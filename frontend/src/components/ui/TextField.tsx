@@ -3,17 +3,17 @@ import { cx } from "@/lib/cx";
 import { Field } from "./Field";
 import styles from "./inputs.module.css";
 
-type FieldProps = { label: string; help?: string; error?: string; required?: boolean };
+type FieldProps = { label: string; help?: string; error?: string; required?: boolean; labelHidden?: boolean };
 
 export type TextFieldProps = FieldProps &
   Omit<React.InputHTMLAttributes<HTMLInputElement>, "id" | "required">;
 
 export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function TextField(
-  { label, help, error, required, className, ...input },
+  { label, help, error, required, labelHidden, className, ...input },
   ref,
 ) {
   return (
-    <Field label={label} help={help} error={error} required={required}>
+    <Field label={label} help={help} error={error} required={required} labelHidden={labelHidden}>
       {(control) => <input ref={ref} className={cx(styles.control, className)} {...control} {...input} />}
     </Field>
   );

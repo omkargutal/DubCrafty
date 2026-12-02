@@ -35,6 +35,43 @@
   color: var(--brand);
 }
 
+.nav {
+  display: flex;
+  gap: var(--space-1);
+}
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-sm);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+  text-decoration: none;
+}
+.nav a:hover {
+  background: var(--raised);
+  color: var(--text);
+}
+.nav a[aria-current="page"] {
+  background: var(--raised);
+  color: var(--text);
+}
+@media (max-width: 1023px) {
+  .nav a {
+    min-height: var(--touch-min);
+  }
+}
+
+@media (max-width: 639px) {
+  /* On phones the logo is the mark alone; the link keeps its accessible name. */
+  .wordmark {
+    display: none;
+  }
+}
+
 .right {
   margin-left: auto;
 }

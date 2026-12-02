@@ -6,6 +6,7 @@ export function SpeakerBadge({ n }: { n: 1 | 2 | 3 | 4 | 5 | 6 }) {
     <span
       className={styles.speaker}
       style={{ background: `var(--speaker-${n})` }}
+      role="img"
       aria-label={`Speaker ${n}`}
     >
       S{n}

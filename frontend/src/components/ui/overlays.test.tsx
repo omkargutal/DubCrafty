@@ -297,3 +297,26 @@ describe("Select", () => {
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
   });
 });
+
+describe("focus return when the opener never took focus (Safari)", () => {
+  it("returns focus to the control that was pressed even though the browser never focused it", async () => {
+    function Demo() {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <button onClick={() => setOpen(true)}>Open dialog</button>
+          <Dialog open={open} onClose={() => setOpen(false)} title="Rename" />
+        </>
+      );
+    }
+    render(<Demo />);
+    const opener = screen.getByRole("button", { name: "Open dialog" });
+    // Safari: a click presses the button but does not focus it.
+    fireEvent.pointerDown(opener);
+    fireEvent.click(opener);
+    expect(opener).not.toHaveFocus();
+    fireEvent(screen.getByRole("dialog"), new Event("cancel", { cancelable: true }));
+    await act(async () => {});
+    expect(opener).toHaveFocus();
+  });
+});

@@ -329,6 +329,10 @@
   position: relative;
   z-index: 1;
 }
+.videoProgress {
+  display: grid;
+  gap: var(--space-1);
+}
 .videoAction {
   position: relative;
   z-index: 1;

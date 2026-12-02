@@ -15,6 +15,7 @@ const eslintConfig = defineConfig([
     "test-results/**",
     "playwright-report/**",
     "next-env.d.ts",
+    "src/lib/api/schema.d.ts", // generated from the contract
   ]),
 ]);
 

@@ -2,9 +2,9 @@ name: Frontend CI
 
 on:
   push:
-    paths: ["frontend/**", "docs/stage-04-design-system/tokens.css", ".github/workflows/frontend-ci.yml"]
+    paths: ["frontend/**", "contracts/**", "docs/stage-04-design-system/tokens.css", ".github/workflows/frontend-ci.yml"]
   pull_request:
-    paths: ["frontend/**", "docs/stage-04-design-system/tokens.css", ".github/workflows/frontend-ci.yml"]
+    paths: ["frontend/**", "contracts/**", "docs/stage-04-design-system/tokens.css", ".github/workflows/frontend-ci.yml"]
 
 concurrency:
   group: frontend-ci-${{ github.ref }}
@@ -28,10 +28,13 @@ jobs:
       - run: npm run lint:tokens
       - run: npm run format:check
       - run: npm run typecheck
+      - name: API types match the contract
+        run: npm run api:types:check
       - run: npm test
-      - name: Install browser for end-to-end and accessibility tests
-        run: npx playwright install --with-deps chromium
-      - name: End-to-end and accessibility (axe) tests
+      - name: Install browsers for end-to-end and accessibility tests
+        # Chromium, Firefox and WebKit (the Safari engine). WebKit is useful coverage but not a substitute for real Safari.
+        run: npx playwright install --with-deps chromium firefox webkit
+      - name: End-to-end and accessibility (axe) tests, all browsers
         run: npm run test:e2e
         env:
           CI: "true"

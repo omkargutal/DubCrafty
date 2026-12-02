@@ -12,6 +12,7 @@ import {
   languageName,
   nextVersionNumber,
   stageLabel,
+  jobStatusFromState,
   stageStates,
   versionLabel,
   LANGUAGES,
@@ -82,6 +83,16 @@ describe("job stages and statuses", () => {
   });
 });
 
+describe("jobStatusFromState", () => {
+  it("maps every engine job state onto the overall statuses", () => {
+    expect(jobStatusFromState("queued")).toBe("queued");
+    expect(jobStatusFromState("running")).toBe("processing");
+    expect(jobStatusFromState("done")).toBe("completed");
+    expect(jobStatusFromState("error")).toBe("failed");
+    expect(jobStatusFromState("cancelled")).toBe("cancelled");
+  });
+});
+
 describe("timing options", () => {
   it("offers exactly three options and defaults to Preserve Original Timing", () => {
     expect(TIMING_MODES).toHaveLength(3);
@@ -94,23 +105,42 @@ describe("timing options", () => {
 
 describe("versions", () => {
   const versions = [
-    { id: "a", language: "hi", number: 1, createdAt: "2026-12-01" },
-    { id: "b", language: "mr", number: 1, createdAt: "2026-12-01" },
-    { id: "c", language: "hi", number: 2, createdAt: "2026-12-02" },
-    { id: "d", language: "fr", number: 1, createdAt: "2026-12-02" },
+    { id: "a", lang: "hi", number: 1, created: 1 },
+    { id: "b", lang: "mr", number: 1, created: 2 },
+    { id: "c", lang: "hi", number: 2, created: 3 },
+    { id: "d", lang: "fr", number: 1, created: 4 },
   ];
 
   it("numbers versions per language and never reuses a number", () => {
     expect(nextVersionNumber(versions, "hi")).toBe(3);
     expect(nextVersionNumber(versions, "mr")).toBe(2);
     expect(nextVersionNumber(versions, "de")).toBe(1);
-    expect(versionLabel(versions[2])).toBe("Hindi v2");
+    expect(versionLabel(versions[2], versions)).toBe("Hindi v2");
   });
 
   it("groups by language, newest version first, keeping earlier versions", () => {
     const groups = groupVersionsByLanguage(versions);
-    expect(groups.map((g) => g.language)).toEqual(["hi", "mr", "fr"]);
+    expect(groups.map((g) => g.lang)).toEqual(["hi", "mr", "fr"]);
     expect(groups[0].versions.map((v) => v.number)).toEqual([2, 1]);
+  });
+
+  it("derives numbers from creation order when the engine does not send them yet", () => {
+    const unnumbered = [
+      { id: "x", lang: "hi", created: 30 },
+      { id: "y", lang: "hi", created: 10 },
+      { id: "z", lang: "mr", created: 20 },
+    ];
+    expect(versionLabel(unnumbered[0], unnumbered)).toBe("Hindi v2");
+    expect(versionLabel(unnumbered[1], unnumbered)).toBe("Hindi v1");
+    expect(versionLabel(unnumbered[2], unnumbered)).toBe("Marathi v1");
+    expect(nextVersionNumber(unnumbered, "hi")).toBe(3);
+    expect(groupVersionsByLanguage(unnumbered)[0].versions.map((v) => v.id)).toEqual(["x", "y"]);
+  });
+
+  it("prefers the engine's number over a derived one", () => {
+    expect(versionLabel({ lang: "hi", number: 7, created: 1 }, [{ lang: "hi", number: 7, created: 1 }])).toBe(
+      "Hindi v7",
+    );
   });
 
   it("knows the 39 languages", () => {

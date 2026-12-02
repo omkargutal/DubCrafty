@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Bricolage_Grotesque, Inter, JetBrains_Mono, Noto_Sans_Devanagari } from "next/font/google";
 import { AppShell } from "@/components/shell/AppShell";
 import { ToastProvider } from "@/components/ui";
+import { QueryProvider } from "@/lib/query-provider";
 import { themeInitScript } from "@/lib/theme/theme";
 import "@/styles/globals.css";
 
@@ -37,9 +38,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body>
-        <ToastProvider>
-          <AppShell>{children}</AppShell>
-        </ToastProvider>
+        <QueryProvider>
+          <ToastProvider>
+            <AppShell>{children}</AppShell>
+          </ToastProvider>
+        </QueryProvider>
       </body>
     </html>
   );

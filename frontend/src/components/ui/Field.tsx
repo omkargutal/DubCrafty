@@ -18,12 +18,15 @@ export function Field({
   help,
   error,
   required,
+  labelHidden,
   children,
 }: {
   label: string;
   help?: string;
   error?: string;
   required?: boolean;
+  /** Keep the label for assistive tech but do not show it (search boxes whose placeholder says the same). */
+  labelHidden?: boolean;
   children: (control: FieldControlProps) => React.ReactNode;
 }) {
   const id = useId();
@@ -32,7 +35,7 @@ export function Field({
   const describedBy = [errorId, helpId].filter(Boolean).join(" ") || undefined;
   return (
     <div className={styles.field}>
-      <label htmlFor={id} className={styles.label}>
+      <label htmlFor={id} className={labelHidden ? "sr-only" : styles.label}>
         {label}
         {required && <span className={styles.required}>(Required)</span>}
       </label>
