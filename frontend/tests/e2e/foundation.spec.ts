@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-const ROUTES = ["/", "/dev/foundation"] as const;
+const ROUTES = ["/", "/dev/foundation", "/dev/components"] as const;
 const THEMES = ["dark", "light"] as const;
 
 test.describe("foundation shell", () => {
@@ -82,12 +82,25 @@ test.describe("foundation shell", () => {
     expect(problems).toEqual([]);
   });
 
+  test("phones do not scroll sideways on any page", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "phone only");
+    const configured = page.viewportSize()!.width;
+    for (const route of ["/", "/dev/foundation", "/dev/components"]) {
+      await page.goto(route);
+      // Mobile emulation widens the layout viewport to fit overflowing content, so compare with the configured width.
+      const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+      expect(scrollWidth, `${route} is ${scrollWidth}px wide on a ${configured}px phone`).toBeLessThanOrEqual(
+        configured,
+      );
+    }
+  });
+
   test("fits a 360px-wide screen without sideways scrolling", async ({ page, isMobile }) => {
     // Mobile emulation widens the layout viewport to fit overflowing content, which hides the bug,
     // so this runs in the desktop project with an explicit narrow viewport.
     test.skip(isMobile, "uses an explicit 360px viewport");
     await page.setViewportSize({ width: 360, height: 800 });
-    for (const route of ["/", "/dev/foundation"]) {
+    for (const route of ["/", "/dev/foundation", "/dev/components"]) {
       await page.goto(route);
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
