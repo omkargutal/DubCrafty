@@ -10,6 +10,22 @@ import styles from "./overlays.module.css";
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+/** Elements Tab actually visits: a group of radio buttons is one stop (its checked radio, else its first). */
+function tabStops(root: HTMLElement): HTMLElement[] {
+  const all = [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
+    (node) => !node.closest("[hidden]") && node.getAttribute("aria-hidden") !== "true",
+  );
+  return all.filter((node) => {
+    if (!(node instanceof HTMLInputElement) || node.type !== "radio" || !node.name) return true;
+    const group = all.filter(
+      (other): other is HTMLInputElement =>
+        other instanceof HTMLInputElement && other.type === "radio" && other.name === node.name,
+    );
+    const stop = group.find((r) => r.checked) ?? group[0];
+    return node === stop;
+  });
+}
+
 export type DialogVariant = "confirm" | "form" | "drawer" | "sheet";
 
 type Props = {
@@ -83,9 +99,7 @@ export function Dialog({
       onKeyDown={(event) => {
         // The native dialog lets Tab leave to browser chrome from the last control; keep focus cycling inside.
         if (event.key !== "Tab" || !ref.current) return;
-        const focusable = [...ref.current.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
-          (node) => !node.closest("[hidden]") && node.getAttribute("aria-hidden") !== "true",
-        );
+        const focusable = tabStops(ref.current);
         if (focusable.length === 0) return;
         const first = focusable[0];
         const last = focusable[focusable.length - 1];

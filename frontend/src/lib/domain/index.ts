@@ -5,3 +5,4 @@ export * from "./versions";
 export * from "./time";
 export * from "./projects";
 export * from "./upload";
+export * from "./setup";

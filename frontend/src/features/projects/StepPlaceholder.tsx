@@ -5,7 +5,6 @@ import { ButtonLink, EmptyState } from "@/components/ui";
 import { projectHref } from "@/lib/domain";
 
 const STEPS: Record<string, { title: string; milestone: string }> = {
-  setup: { title: "Setup", milestone: "the next milestone" },
   script: { title: "Script", milestone: "a later milestone" },
   result: { title: "Result", milestone: "a later milestone" },
 };

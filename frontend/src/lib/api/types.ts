@@ -11,3 +11,7 @@ export type Job = S["Job"];
 export type JobState = S["JobState"];
 export type VideoInfo = S["VideoInfo"];
 export type Catalog = S["Catalog"];
+export type Model = S["Model"];
+/** A patch sends only the fields that change, including inside `options` (the generated type marks defaulted fields required). */
+export type ProjectPatch = Omit<S["ProjectPatch"], "options"> & { options?: Partial<S["Options"]> };
+export type Options = S["Options"];

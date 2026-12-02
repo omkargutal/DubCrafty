@@ -4,10 +4,13 @@
  * against the contract in server.test.mjs, and operations it does not implement answer 501.
  *
  * Mock-only conventions (not part of the contract): an upload whose file name contains "corrupt" fails its import
- * job, which is how the failed state is demonstrated.
+ * job, which is how the failed state is demonstrated. `POST /__mock/clone {from, name}` copies a seeded project under
+ * a new name so browser tests running in parallel never share state; the real engine has nothing like it.
  */
 import { createServer } from "node:http";
 import { randomBytes } from "node:crypto";
+
+const TIMING_MODES = ["preserve_original", "natural_speech", "fit_original_duration"];
 import {
   DEFAULT_OPTIONS,
   LANGUAGES,
@@ -36,6 +39,9 @@ export const IMPLEMENTED = [
   "downloadModel",
   "replaceSegments",
   "transcribe",
+  "resetScript",
+  "uploadVoiceReference",
+  "clearVoiceReference",
   "renameSpeaker",
   "renderVersion",
   "deleteVersion",
@@ -324,6 +330,17 @@ export function createMockServer({
         }
         return error(res, 404, "File not found");
       }
+      if (path === "/__mock/clone" && m === "POST") {
+        const { from, name } = await json(req);
+        const source = [...projects.values()].find((x) => x.name === from);
+        if (!source) return error(res, 404, "No such seeded project");
+        const copy = structuredClone(source);
+        copy.id = hex();
+        copy.name = name || `${from} copy`;
+        copy.created = copy.updated = now();
+        projects.set(copy.id, copy);
+        return send(res, 200, full(copy));
+      }
       if (path === "/api/catalog" && m === "GET") {
         return send(res, 200, {
           stages: ["asr", "translate", "tts", "separate", "lipsync"],
@@ -437,6 +454,16 @@ export function createMockServer({
             if (!MODELS.some((x) => x.id === id && x.stage === stage))
               return error(res, 422, `Unknown model ${id} for ${stage}`);
           }
+          if (patch.options?.timing_mode && !TIMING_MODES.includes(patch.options.timing_mode))
+            return error(res, 422, `Unknown timing mode: ${patch.options.timing_mode}`);
+          const nextModels = { ...p.models, ...(patch.models ?? {}) };
+          const voice = MODELS.find((x) => x.id === nextModels.tts);
+          // Checked only when the user changes languages or the voice model, so older projects stay editable.
+          const recheck = patch.target_langs || patch.models?.tts;
+          for (const l of recheck ? (patch.target_langs ?? p.target_langs) : []) {
+            if (voice?.languages && !voice.languages.includes(l))
+              return error(res, 422, `${voice.label} cannot speak ${LANGUAGES[l]}.`);
+          }
           const { models, options, ...simple } = patch;
           Object.assign(p, simple);
           if (models) p.models = { ...p.models, ...models };
@@ -486,6 +513,9 @@ export function createMockServer({
         if (rest === "transcribe" && m === "POST") {
           if (!p.ready) return error(res, 409, "The video is still being prepared.");
           if (!idle(res, pid)) return;
+          if (!p.target_langs.length) return error(res, 422, "Choose at least one target language.");
+          if (p.options.clone && !p.consent)
+            return error(res, 422, "Confirm you have permission to clone the voice, or turn cloning off.");
           return send(res, 200, publicJob(makeJob("transcribe", pid)));
         }
         if (rest === "render" && m === "POST") {
@@ -501,6 +531,31 @@ export function createMockServer({
           const { name } = await json(req);
           if (!name || name.length > 60) return error(res, 422, "name must be 1 to 60 characters");
           p.speakers[hit[1]].name = name;
+          p.updated = now();
+          return send(res, 200, full(p));
+        }
+        if (rest === "reset-script" && m === "POST") {
+          if (!idle(res, pid)) return;
+          p.segments = [];
+          p.unscripted = [];
+          p.updated = now();
+          return send(res, 200, full(p));
+        }
+        if ((hit = rest.match(/^speakers\/([^/]+)\/reference$/)) && ["POST", "DELETE"].includes(m)) {
+          if (!/^S[1-9]\d?$/.test(hit[1])) return error(res, 404, "Unknown speaker");
+          if (!idle(res, pid)) return;
+          if (m === "POST") {
+            const { file } = parseMultipart(await body(req), req.headers["content-type"] || "");
+            if (!file) return error(res, 422, [{ loc: ["body", "file"], msg: "Field required" }]);
+            if (!/\.(wav|mp3|m4a|flac|ogg)$/i.test(file.filename))
+              return error(res, 415, "Use an audio file: wav, mp3, m4a, flac or ogg");
+            p.speakers[hit[1]] ??= { name: `Speaker ${hit[1].slice(1)}` };
+            p.speakers[hit[1]].ref = `refs/${hit[1]}.wav`;
+          } else {
+            if (!p.speakers[hit[1]]) return error(res, 404, "Unknown speaker");
+            delete p.speakers[hit[1]].ref;
+            delete p.speakers[hit[1]].ref_text;
+          }
           p.updated = now();
           return send(res, 200, full(p));
         }

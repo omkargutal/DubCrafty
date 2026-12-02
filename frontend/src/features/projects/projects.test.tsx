@@ -292,7 +292,13 @@ describe("My projects: rename, delete, retry", () => {
     await user.click(screen.getByRole("menuitem", { name: "Delete…" }));
     // A job starts between opening the dialog and confirming it.
     const id = [...mock.projects.values()].find((p: { name: string }) => p.name === "Self intro, English").id;
-    await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/projects/${id}/transcribe`, {
+    const api = `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/projects/${id}`;
+    await fetch(api, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ consent: true }), // starting a script needs voice permission
+    });
+    await fetch(`${api}/transcribe`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: "{}",

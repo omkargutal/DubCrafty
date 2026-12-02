@@ -110,7 +110,9 @@ paths:
       description: |
         Languages, model per stage, options (including the timing mode) and voice-cloning consent.
         Lip sync is switched off by choosing the model `none` for the `lipsync` stage; the job stages then omit it.
-        Fails with 409 while a job runs for this project.
+        Fails with 409 while a job runs for this project. 422 for an unknown language, an unknown model for its stage,
+        an unknown timing mode, or (x-new) a target language the chosen voice model cannot speak (its `languages`
+        list in the catalog excludes it).
       requestBody:
         required: true
         content:
@@ -278,7 +280,10 @@ paths:
       tags: [Script]
       operationId: transcribe
       summary: Transcribe the original speech, and optionally translate into every target language
-      x-status: existing
+      x-status: extended
+      description: |
+        x-new: 422 when the project has no target language, or when voice cloning is on (`options.clone`) and
+        `consent` is false. 409 while another job runs or the video is still being prepared.
       requestBody:
         required: true
         content:
@@ -293,6 +298,28 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Job" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+
+  /api/projects/{pid}/reset-script:
+    parameters:
+      - { $ref: "#/components/parameters/ProjectId" }
+    post:
+      tags: [Script]
+      operationId: resetScript
+      summary: Start the script again
+      x-status: new
+      description: |
+        Removes the script (every line, in every language) and the stretches of unscripted speech. Versions that were
+        already dubbed, the video, the languages, the models and the speakers' voice samples are kept. 409 while a job
+        runs for this project.
+      responses:
+        "200":
+          description: The project, now without a script
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Project" }
         "404": { $ref: "#/components/responses/Error" }
         "409": { $ref: "#/components/responses/Error" }
 
@@ -389,7 +416,10 @@ paths:
       tags: [Speakers]
       operationId: uploadVoiceReference
       summary: Upload a voice sample for a speaker (first 15 seconds are used)
-      x-status: existing
+      x-status: extended
+      description: |
+        x-new: the speaker is created if it does not exist yet, so a reference can be set in Setup before any script
+        exists (a script later reuses that speaker id). 409 while a job runs for the project.
       requestBody:
         required: true
         content:
@@ -407,6 +437,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Project" }
         "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
         "415": { $ref: "#/components/responses/Error" }
     delete:
       tags: [Speakers]
